@@ -1,8 +1,7 @@
-export const DEFAULT_WORKER_URL = 'https://qixue-tongue-worker.guopanqi.workers.dev';
+export const TONGUE_API_URL = 'https://playground-api.guopanqi.dynv6.net/api/tongue';
 
 export const STORAGE_KEYS = {
   history: 'qixue_tongue_history',
-  workerUrl: 'qixue_worker_url',
 };
 
 export const ZONES = [

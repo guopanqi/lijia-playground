@@ -194,7 +194,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
         return;
       }
 
-      const vals = [res.heart, res.liver, res.spleen, res.kidney, res.lung ?? 50];
+      const vals = [res.heart, res.liver, res.spleen, res.kidney, res.lung];
       if (res.valid !== true || !vals.every(Number.isFinite)) {
         throw new Error('辨识服务返回的结果不完整，请重试。');
       }
