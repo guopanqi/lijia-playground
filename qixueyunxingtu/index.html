@@ -155,7 +155,7 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 vec3 nz(vec3 q){return vec3(vn(q)-.5,vn(q+7.3)-.5,vn(q+13.1)-.5)*2.;}`;
 
 const U = {
-  uTime:{value:0}, uPR:{value:1}, uAmp:{value:.012}, uRise:{value:0}, uHeat:{value:0},
+  uTime:{value:0}, uFlowTime:{value:0}, uPR:{value:1}, uAmp:{value:.012}, uRise:{value:0}, uHeat:{value:0},
   uDens:{value:1}, uSpeed:{value:1}, uPulse:{value:1},
   uCa:{value:new THREE.Color(.95,.85,.6)}, uCb:{value:new THREE.Color(.7,.9,1)},
   uPA:{value:pathA}, uPB:{value:pathB}, uGA:{value:0}, uGB:{value:0}
@@ -184,13 +184,13 @@ const amb = new THREE.Points(ga, new THREE.ShaderMaterial({
   uniforms: U, ...blend,
   vertexShader: `
   attribute vec2 seed; attribute float psize;
-  uniform float uTime, uPR, uAmp, uRise, uHeat, uDens, uSpeed, uPulse, uGA, uGB;
+  uniform float uTime, uFlowTime, uPR, uAmp, uRise, uHeat, uDens, uPulse, uGA, uGB;
   uniform vec3 uPA[${M}], uPB[${M}];
   varying float vA, vMix, vGlow, vG;
   ${GLSL_COMMON}
   void main() {
     vec3 p = position;
-    float t = uTime * uSpeed;
+    float t = uFlowTime;
     vec3 q = p*1.6 + vec3(0., -t*.32, 0.);
     vec3 off = nz(q);
     p += off * uAmp * (1. + seed.x*2.);
@@ -202,7 +202,7 @@ const amb = new THREE.Points(ga, new THREE.ShaderMaterial({
     p.y += rise*.9; p.x += off.x * rise*.25;
 
     // 气机能量波
-    float wy = mix(-1.9, 1.9, fract(uTime*.12*uSpeed));
+    float wy = mix(-1.9, 1.9, fract(uFlowTime*.12));
     float wave = exp(-pow((position.y-wy)*2.2, 2.)) * uPulse;
     vGlow = wave;
 
@@ -255,12 +255,12 @@ function makeFlow(which, count) {
     uniforms: U, ...blend,
     vertexShader: `
     attribute vec3 seed;
-    uniform float uTime, uPR, uSpeed, ${alpha};
+    uniform float uTime, uFlowTime, uPR, ${alpha};
     uniform vec3 ${arr}[${M}];
     varying float vA, vT;
     ${GLSL_COMMON}
     void main() {
-      float ph = fract(seed.x + uTime*uSpeed*.07*(.85 + seed.y*.3));
+      float ph = fract(seed.x + uFlowTime*.07*(.85 + seed.y*.3));
       float f = ph*${M}.; int i0 = int(floor(f)); int i1 = (i0+1 >= ${M}) ? 0 : i0+1;
       vec3 c = mix(${arr}[i0], ${arr}[i1], fract(f));
       float w = .015 + seed.z*seed.z*.075;
@@ -351,11 +351,12 @@ const clock = new THREE.Clock(), L = (a,b,k) => a + (b-a)*k, tmp = new THREE.Vec
 function loop() {
   const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.exp(-dt*3);
   U.uTime.value += dt;
+  U.uSpeed.value = L(U.uSpeed.value, mode.speed, k);
+  U.uFlowTime.value += dt * U.uSpeed.value;
   U.uAmp.value = L(U.uAmp.value, mode.amp, k);
   U.uRise.value = L(U.uRise.value, mode.rise, k);
   U.uHeat.value = L(U.uHeat.value, mode.heat, k);
   U.uDens.value = L(U.uDens.value, mode.dens, k);
-  U.uSpeed.value = L(U.uSpeed.value, mode.speed, k);
   U.uPulse.value = L(U.uPulse.value, mode.pulse, k);
   U.uGA.value = L(U.uGA.value, mode.gA, k);
   U.uGB.value = L(U.uGB.value, mode.gB, k);
