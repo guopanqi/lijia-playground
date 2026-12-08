@@ -46,6 +46,7 @@
     bottom: 0;
     width: 100%;
     max-height: 88vh;
+    max-height: 88dvh;
     border-radius: 22px 22px 0 0;
     border-bottom: none;
     transform: translateY(104%);
@@ -425,11 +426,39 @@
   display: none;
 }
 
+.capture-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.capture-block.hide {
+  display: none;
+}
+
 /* Result Card */
 .result-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .result-card:not(.hide) {
+    animation: tongue-result-in 260ms ease-out both;
+  }
+}
+
+@keyframes tongue-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .result-card.hide {
@@ -474,7 +503,7 @@
   line-height: 1.45;
 }
 
-/* 4-organ score bars */
+/* Five-organ score bars */
 .organ-bars {
   display: flex;
   flex-direction: column;
@@ -538,6 +567,27 @@
   width: 100%;
   padding: 12px 16px;
   font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .result-card {
+    gap: 10px;
+  }
+
+  .result-hero {
+    padding: 10px;
+  }
+
+  .result-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+  }
+
+  .organ-bars {
+    gap: 8px;
+    padding: 10px 12px;
+  }
 }
 
 /* History Archive Tab */

@@ -51,6 +51,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
   const backdrop = document.getElementById('tongueBackdrop');
   const sheet = document.getElementById('tongueSheet');
   const closeBtn = document.getElementById('tsCloseBtn');
+  const sheetBody = sheet.querySelector('.ts-body');
 
   const tabBtns = document.querySelectorAll('.ts-tab');
   const scanPane = document.getElementById('paneScan');
@@ -89,6 +90,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
     scanPane.classList.toggle('hide', tab !== 'scan');
     historyPane.classList.toggle('hide', tab !== 'history');
     if (tab === 'history') renderHistory();
+    else if (pendingRecord) sheetBody.scrollTop = 0;
   }
 
   tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -127,6 +129,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
     clearError();
     captureBlock.classList.remove('hide');
     resultCard.classList.add('hide');
+    sheetBody.scrollTop = 0;
     viewfinder.classList.remove('has-photo', 'scanning');
     vfPhoto.removeAttribute('src');
     btnCamera.disabled = false;
@@ -135,8 +138,6 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
 
   function showResult(record) {
     pendingRecord = record;
-    captureBlock.classList.add('hide');
-    resultCard.classList.remove('hide');
     if (record.thumb) {
       resultThumb.src = record.thumb;
       resultThumb.style.display = 'block';
@@ -145,6 +146,9 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
     }
     resultNote.textContent = record.note || '已完成舌象辨识';
     resultBars.innerHTML = renderOrganBars(record.vals);
+    captureBlock.classList.add('hide');
+    resultCard.classList.remove('hide');
+    if (activeTab === 'scan') sheetBody.scrollTop = 0;
   }
 
   async function handleFile(file) {

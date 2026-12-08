@@ -60,7 +60,7 @@
     <div class="ts-body">
       <!-- Tab 1: Scan & Result -->
       <section id="paneScan" class="ts-pane">
-        <div id="captureBlock" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="captureBlock" class="capture-block">
           <input type="file" id="tongueCameraInput" accept="image/*" capture="user" hidden>
           <input type="file" id="tongueAlbumInput" accept="image/*" hidden>
 
@@ -107,7 +107,7 @@
           <div class="result-hero">
             <img id="resultThumb" class="result-thumb" alt="本次舌象">
             <div class="result-summary">
-              <span class="result-label">辨识完成 · 已存入历史档案</span>
+              <span class="result-label" role="status">辨识完成 · 已存入历史档案</span>
               <div id="resultNote" class="result-note"></div>
             </div>
           </div>
