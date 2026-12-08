@@ -3,4 +3,4 @@ main = "worker.js"
 compatibility_date = "2024-11-01"
 
 [vars]
-QWEN_MODEL = "qwen-vl-max"
+QWEN_MODEL = "qwen3-vl-plus"

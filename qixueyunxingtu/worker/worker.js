@@ -56,7 +56,7 @@ export default {
         return jsonResp({ error: '请上传有效的图片数据' }, 400);
       }
 
-      const model = env.QWEN_MODEL || 'qwen-vl-max';
+      const model = env.QWEN_MODEL || 'qwen3-vl-plus';
       const resp = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
         method: 'POST',
         headers: {
