@@ -8,9 +8,9 @@
   html,body{margin:0;height:100%;background:#040606;overflow:hidden;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:#e8d9b5}
   #bg{position:fixed;inset:0;transition:background 1s;background:radial-gradient(ellipse at 50% 45%,#101d1c 0%,#040606 72%)}
   canvas{position:fixed;inset:0;width:100%;height:100%}
-  #head{position:fixed;top:3.5vh;width:100%;text-align:center;pointer-events:none;z-index:2}
+  #head{position:fixed;top:3.2vh;width:100%;text-align:center;pointer-events:none;z-index:2}
   #title{font-size:clamp(20px,4vw,28px);letter-spacing:.18em;font-weight:500}
-  #summary{margin-top:6px;font-size:13px;color:#b9a678;letter-spacing:.04em;padding:0 16px}
+  #summary{margin-top:6px;font-size:13px;color:#b9a678;letter-spacing:.04em;padding:0 16px;line-height:1.5}
   #tags{position:fixed;inset:0;pointer-events:none;z-index:2}
   .tag{position:fixed;font-size:12px;color:#f5ead0;white-space:nowrap;transition:opacity .4s,transform .3s;text-shadow:0 1px 6px #000}
   .tag i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);top:50%;margin-top:-4px}
@@ -19,8 +19,8 @@
   .tag.l{padding-right:44px;text-align:right}.tag.l i{right:0}.tag.l b{right:6px}
   .tag .v{font-weight:600;color:var(--c);margin-left:4px}
 
-  #dock{position:fixed;bottom:2.5vh;left:50%;transform:translateX(-50%);width:min(92vw,440px);z-index:3;display:flex;flex-direction:column;gap:8px;align-items:center}
-  #panel{width:100%;background:#0b0e0ecc;border:1px solid #d9c79b2e;border-radius:14px;padding:10px 14px;box-sizing:border-box;backdrop-filter:blur(10px);display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;transition:all .25s}
+  #dock{position:fixed;bottom:2.2vh;left:50%;transform:translateX(-50%);width:min(92vw,440px);z-index:3;display:flex;flex-direction:column;gap:8px;align-items:center}
+  #panel{width:100%;background:#0b0e0ecc;border:1px solid #d9c79b2e;border-radius:14px;padding:10px 14px;box-sizing:border-box;backdrop-filter:blur(10px);display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
   #panel.hide{display:none}
   .row{display:flex;flex-direction:column;gap:3px}
   .row-top{display:flex;justify-content:space-between;align-items:center;font-size:12px}
@@ -32,8 +32,33 @@
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#e8d9b5;cursor:pointer;border:1px solid #000}
 
   #btns{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-  button{background:#0b0e0ecc;color:#d9c79b;border:1px solid #d9c79b44;border-radius:18px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(6px);transition:all .2s}
+  button{background:#0b0e0ecc;color:#d9c79b;border:1px solid #d9c79b44;border-radius:18px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(6px);transition:all .2s}
   button.act{background:#d9c79b;color:#111;border-color:#d9c79b;font-weight:500}
+  button.accent{border-color:#e8b86a99;color:#f5d58e}
+
+  /* 舌诊与每日记录弹窗 */
+  #modal{position:fixed;inset:0;background:#000b;backdrop-filter:blur(10px);z-index:10;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+  #modal.open{display:flex}
+  .card{width:min(94vw,420px);max-height:86vh;overflow-y:auto;background:#101414;border:1px solid #d9c79b38;border-radius:16px;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+  .card-hd{display:flex;justify-content:space-between;align-items:center}
+  .card-hd h3{margin:0;font-size:16px;font-weight:500;letter-spacing:.08em}
+  .close{background:none;border:none;color:#998e75;font-size:20px;padding:0 4px;cursor:pointer}
+  .guide{position:relative;height:160px;border:1px dashed #d9c79b44;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:#080a0a;cursor:pointer}
+  .guide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.85}
+  .guide svg{width:64px;height:78px;opacity:.45;z-index:1}
+  .guide span{font-size:12px;color:#b9a678;z-index:1;background:#080a0acc;padding:2px 8px;border-radius:10px}
+  .field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#9a8e72}
+  .field input{background:#080a0a;border:1px solid #d9c79b33;border-radius:8px;padding:7px 10px;color:#e8d9b5;font-size:12px;outline:none}
+  .msg{font-size:12px;color:#f5d58e;min-height:16px;line-height:1.5}
+  .msg.err{color:#ff7256}
+  .hist-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9a678;border-top:1px solid #d9c79b22;padding-top:10px}
+  .hist-list{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto}
+  .hist-item{background:#ffffff07;border:1px solid #d9c79b22;border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
+  .hist-item:hover{border-color:#d9c79b66}
+  .hist-top{display:flex;justify-content:space-between;font-size:11px;color:#9a8e72}
+  .hist-scores{font-size:12px;color:#f1e3bd}
+  .hist-note{font-size:11px;color:#b9a678}
+  .disc{font-size:10px;color:#6d6452;text-align:center}
 </style>
 </head>
 <body>
@@ -48,6 +73,36 @@
   <div id="panel"></div>
   <div id="btns"></div>
 </div>
+
+<div id="modal">
+  <div class="card">
+    <div class="card-hd">
+      <h3>晨起舌诊 · 生成气血图</h3>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <label class="guide" id="dropArea">
+      <input type="file" id="tongueFile" accept="image/*" capture="user" hidden>
+      <img id="previewImg" style="display:none">
+      <svg viewBox="0 0 80 100" fill="none" stroke="#e8d9b5" stroke-width="1.5">
+        <path d="M18,16 C18,8 62,8 62,16 L60,56 C59,82 48,92 40,92 C32,92 21,82 20,56 Z"/>
+        <line x1="40" y1="20" x2="40" y2="82" stroke-dasharray="3 3" opacity=".6"/>
+      </svg>
+      <span id="guideTip">点击拍照 / 上传舌象（自然光、刷牙前更准）</span>
+    </label>
+    <div class="field">
+      <span>Cloudflare Worker 接口地址（首次填写后自动记住）</span>
+      <input id="workerUrl" placeholder="https://qixue-tongue-worker.xxx.workers.dev">
+    </div>
+    <div class="msg" id="aiMsg"></div>
+    <div class="hist-hd">
+      <span>每日舌诊记录（点击回看当天状态）</span>
+      <button id="clearHist" style="padding:2px 8px;font-size:11px">清空</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="disc">仅供个人趣味参考，不作医疗诊断</div>
+  </div>
+</div>
+
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -58,13 +113,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script>
 <script>
 const M = 96;
+const DEFAULT_WORKER_URL = ''; // 部署好 Cloudflare Worker 后可填在这里
+const HIST_KEY = 'qixue_tongue_history';
+const WORKER_KEY = 'qixue_worker_url';
 
-// 4个核心部位（量化值 0~100：＜40 偏虚，40~60 平和，＞60 上火）
 const ZONES = [
-  { id:'heart', name:'心',   pos:[0.0,  0.72, 0.08], side:'r' }, // 上焦胸口
-  { id:'liver', name:'肝',   pos:[-0.24, 0.36, 0.06], side:'l' }, // 右胁下（画面左侧）
-  { id:'spleen',name:'脾胃', pos:[0.10,  0.28, 0.08], side:'r' }, // 中焦
-  { id:'kidney',name:'肾',   pos:[0.0, -0.08,-0.04], side:'l' }  // 下焦
+  { id:'heart', name:'心',   pos:[0.0,  0.72, 0.08], side:'r' },
+  { id:'liver', name:'肝',   pos:[-0.24, 0.36, 0.06], side:'l' },
+  { id:'spleen',name:'脾胃', pos:[0.10,  0.28, 0.08], side:'r' },
+  { id:'kidney',name:'肾',   pos:[0.0, -0.08,-0.04], side:'l' }
 ];
 
 const PRESETS = {
@@ -77,6 +134,7 @@ const PRESETS = {
 let vals = [50, 50, 50, 50];
 let targetVals = [50, 50, 50, 50];
 let curPreset = 'normal';
+let customNote = '';
 
 // ================= Three.js =================
 const canvas = document.getElementById('c');
@@ -88,7 +146,6 @@ camera.position.z = 6.2;
 const root = new THREE.Group();
 scene.add(root);
 
-// 人体剪影采样
 function silhouette() {
   const W=300, H=600, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const g=cv.getContext('2d'); g.fillStyle='#fff'; g.strokeStyle='#fff'; g.lineCap='round'; g.lineJoin='round';
@@ -104,7 +161,6 @@ function silhouette() {
 }
 const {d:img, W, H} = silhouette();
 
-// 气血主循环路径（经络周流）
 const pathA = Array.from({length:M}, () => new THREE.Vector3());
 {
   const pts = [[0,-.06,.04],[-.26,.36,.04],[-.16,.72,.05],[0,1.12,.04],[.18,.72,.05],[.22,.32,.04],[0,-.06,.04]];
@@ -128,7 +184,6 @@ const U = {
 };
 const blend = {transparent:true, depthWrite:false, blending:THREE.AdditiveBlending};
 
-// 人体粒子
 const NA = innerWidth < 700 ? 7500 : 12500;
 const home = new Float32Array(NA*3), seed = new Float32Array(NA*2), size = new Float32Array(NA);
 for (let n=0; n<NA;) {
@@ -158,35 +213,24 @@ const amb = new THREE.Points(ga, new THREE.ShaderMaterial({
   void main() {
     vec3 p = position;
     float avg = (uZVal[0]+uZVal[1]+uZVal[2]+uZVal[3]) * .25;
-
-    // 计算各部位对该粒子的影响（超过 0.6 上火，低于 0.4 偏虚）
     float hot = 0., weak = 0.;
     for (int i=0; i<4; i++) {
       float d = distance(position, uZPos[i]);
       float w = exp(-d*d*9.5);
-      float excess = clamp((uZVal[i] - 0.6) / 0.4, 0., 1.);
-      float lack   = clamp((0.4 - uZVal[i]) / 0.4, 0., 1.);
-      hot  = max(hot,  w * excess);
-      weak = max(weak, w * lack);
+      hot  = max(hot,  w * clamp((uZVal[i] - 0.6) / 0.4, 0., 1.));
+      weak = max(weak, w * clamp((0.4 - uZVal[i]) / 0.4, 0., 1.));
     }
-    // 整体气血虚时全局稀疏
     weak = max(weak, clamp((0.4 - avg) / 0.4, 0., 1.) * 0.85);
-
     float t = uFlowTime * (1. + hot * 0.8);
     vec3 off = nz(p*1.7 + vec3(0., -t*.35, 0.));
     p += off * (.012 + hot*.045) * (1. + seed.x*1.5);
-    // 上火部位有轻微向上蒸腾躁动
     p.y += hot * fract(t*.25 + seed.x) * .22;
-
-    // 整体气血自下而上的温和波动
     float wy = mix(-1.8, 1.8, fract(uFlowTime*.12));
     float wave = exp(-pow((position.y-wy)*2.2, 2.)) * clamp(avg*1.5, .2, 1.);
-
     float dens = step(seed.y, 1. - weak*.55);
     float tw = .62 + .38*sin(uTime*(2. + hot*3.) + seed.x*40.);
     vHot = hot; vWeak = weak; vWave = wave;
     vA = dens * tw * (.52 + wave*.85 + hot*1.1) * (1. - weak*.35);
-
     vec4 mv = modelViewMatrix * vec4(p, 1.);
     gl_PointSize = psize * uPR * (1. + wave*.8 + hot*1.1) * (5./-mv.z) * 1.6;
     gl_Position = projectionMatrix * mv;
@@ -197,16 +241,13 @@ const amb = new THREE.Points(ga, new THREE.ShaderMaterial({
     vec2 c = gl_PointCoord - .5; float r = length(c); if (r > .5) discard;
     float a = smoothstep(.5, 0., r);
     vec3 baseCol = mix(vec3(.78,.88,.96), vec3(.98,.86,.62), .45 + vWave*.4);
-    vec3 coolCol = vec3(.52,.66,.82);
-    vec3 hotCol  = vec3(1.0, .24, .14); // 超过60上火：红红的火气
-    vec3 col = mix(baseCol, coolCol, vWeak*.75);
-    col = mix(col, hotCol, clamp(vHot*1.25, 0., 1.));
+    vec3 col = mix(baseCol, vec3(.52,.66,.82), vWeak*.75);
+    col = mix(col, vec3(1.0,.24,.14), clamp(vHot*1.25, 0., 1.));
     gl_FragColor = vec4(col, a*a*vA);
   }`
 }));
 root.add(amb);
 
-// 流动的气血光点（沿躯干循环）
 const NF = innerWidth < 700 ? 1600 : 2800;
 {
   const sd = new Float32Array(NF*3);
@@ -229,14 +270,12 @@ const NF = innerWidth < 700 ? 1600 : 2800;
       vec3 c = mix(uPA[i0], uPA[i1], fract(f));
       float w = .016 + seed.z*seed.z*.07;
       vec3 p = c + nz(vec3(seed.xy*50., uFlowTime*.35+seed.z*9.))*w;
-
       float hot = 0., avg = (uZVal[0]+uZVal[1]+uZVal[2]+uZVal[3])*.25;
       for (int i=0; i<4; i++) {
         float d = distance(p, uZPos[i]);
         hot = max(hot, exp(-d*d*8.) * clamp((uZVal[i]-0.6)/0.4, 0., 1.));
       }
-      vHot = hot;
-      vWeak = clamp((0.4 - avg)/0.4, 0., 1.);
+      vHot = hot; vWeak = clamp((0.4 - avg)/0.4, 0., 1.);
       vA = (.45 + .55*seed.y) * (1. - vWeak*.55) * (.8 + hot*.6);
       vec4 mv = modelViewMatrix * vec4(p, 1.);
       gl_PointSize = (1.1 + seed.y*2.0 + hot*1.0) * uPR * (5./-mv.z) * 1.45;
@@ -256,7 +295,7 @@ const NF = innerWidth < 700 ? 1600 : 2800;
   root.add(flow);
 }
 
-// ================= UI 构建 =================
+// ================= UI 与量化控制 =================
 const $ = id => document.getElementById(id);
 const panel = $('panel'), tagsEl = $('tags'), btnsEl = $('btns');
 
@@ -270,14 +309,10 @@ const sliders = [], badges = [], tagEls = [];
 ZONES.forEach((z, idx) => {
   const row = document.createElement('div');
   row.className = 'row';
-  row.innerHTML = `<div class="row-top"><span>${z.name}</span><span class="badge b-ok" id="b${idx}">50 平和</span></div><input type="range" min="0" max="100" value="50" id="s${idx}">`;
+  row.innerHTML = `<div class="row-top"><span>${z.name}</span><span class="badge b-ok">50 平和</span></div><input type="range" min="0" max="100" value="50">`;
   panel.appendChild(row);
   const sl = row.querySelector('input'), bg = row.querySelector('.badge');
-  sl.oninput = () => {
-    targetVals[idx] = +sl.value;
-    curPreset = null;
-    refreshUI();
-  };
+  sl.oninput = () => { targetVals[idx] = +sl.value; curPreset = null; customNote = ''; refreshUI(); };
   sliders.push(sl); badges.push(bg);
 
   const tag = document.createElement('div');
@@ -287,16 +322,18 @@ ZONES.forEach((z, idx) => {
   tagEls.push({ el:tag, v:new THREE.Vector3(...z.pos), side:z.side });
 });
 
+function applyScores(arr, note='', presetKey=null) {
+  targetVals = [...arr];
+  targetVals.forEach((v, i) => sliders[i].value = v);
+  curPreset = presetKey;
+  customNote = note;
+  refreshUI();
+}
+
 Object.entries(PRESETS).forEach(([k, p]) => {
   const b = document.createElement('button');
-  b.textContent = p.label;
-  b.dataset.k = k;
-  b.onclick = () => {
-    curPreset = k;
-    targetVals = [...p.vals];
-    targetVals.forEach((v, i) => sliders[i].value = v);
-    refreshUI();
-  };
+  b.textContent = p.label; b.dataset.k = k;
+  b.onclick = () => applyScores(p.vals, '', k);
   btnsEl.appendChild(b);
 });
 
@@ -307,6 +344,12 @@ toggleBtn.onclick = () => {
   toggleBtn.textContent = hide ? '量化调节' : '收起数值';
 };
 btnsEl.appendChild(toggleBtn);
+
+const tongueBtn = document.createElement('button');
+tongueBtn.textContent = '舌诊';
+tongueBtn.className = 'accent';
+tongueBtn.onclick = () => { renderHistory(); $('modal').classList.add('open'); };
+btnsEl.appendChild(tongueBtn);
 
 function refreshUI() {
   document.querySelectorAll('#btns button[data-k]').forEach(b => b.classList.toggle('act', b.dataset.k === curPreset));
@@ -326,19 +369,125 @@ function refreshUI() {
     }
   });
   const avg = Math.round(targetVals.reduce((a,b)=>a+b, 0) / 4);
-  if (hots.length) {
+  if (customNote) {
+    $('summary').textContent = customNote;
+  } else if (hots.length) {
     $('summary').textContent = `${hots.join('、')} 超过 60 · 局部上火`;
-    $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#280d0c 0%,#050303 72%)';
   } else if (lows.length) {
     $('summary').textContent = `综合气血 ${avg} · ${lows.join('、')} 低于 40 偏虚`;
-    $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#0e1722 0%,#040507 72%)';
   } else {
     $('summary').textContent = `综合气血 ${avg} · 40–60 平和运转`;
-    $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#101d1c 0%,#040606 72%)';
   }
+  if (hots.length) $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#280d0c 0%,#050303 72%)';
+  else if (lows.length) $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#0e1722 0%,#040507 72%)';
+  else $('bg').style.background = 'radial-gradient(ellipse at 50% 45%,#101d1c 0%,#040606 72%)';
 }
 refreshUI();
 
+// ================= 舌诊拍照 + 每日记录 =================
+const workerInput = $('workerUrl');
+workerInput.value = localStorage.getItem(WORKER_KEY) || DEFAULT_WORKER_URL;
+workerInput.onchange = () => localStorage.setItem(WORKER_KEY, workerInput.value.trim());
+
+$('closeModal').onclick = () => $('modal').classList.remove('open');
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('open'); };
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
+}
+function saveRecord(arr, note) {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const time = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const list = getHistory();
+  list.unshift({ time, vals: arr, note });
+  localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30)));
+  renderHistory();
+}
+function renderHistory() {
+  const list = getHistory();
+  const el = $('histList');
+  if (!list.length) { el.innerHTML = '<div style="font-size:12px;color:#6d6452;padding:6px 0">暂无记录，拍一张舌象即可开始每日打卡</div>'; return; }
+  el.innerHTML = '';
+  list.forEach(item => {
+    const d = document.createElement('button');
+    d.className = 'hist-item';
+    d.innerHTML = `<div class="hist-top"><span>${item.time}</span><span>点击回放</span></div>
+      <div class="hist-scores">心 ${item.vals[0]} · 肝 ${item.vals[1]} · 脾胃 ${item.vals[2]} · 肾 ${item.vals[3]}</div>
+      ${item.note ? `<div class="hist-note">${item.note}</div>` : ''}`;
+    d.onclick = () => {
+      applyScores(item.vals, `${item.time.slice(5,16)} · ${item.note || '历史记录'}`);
+      $('modal').classList.remove('open');
+    };
+    el.appendChild(d);
+  });
+}
+$('clearHist').onclick = () => { localStorage.removeItem(HIST_KEY); renderHistory(); };
+
+function compressImage(file, maxW = 640) {
+  return new Promise((resolve, reject) => {
+    const imgEl = new Image();
+    imgEl.onload = () => {
+      const scale = Math.min(1, maxW / Math.max(imgEl.width, imgEl.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(imgEl.width * scale);
+      cv.height = Math.round(imgEl.height * scale);
+      cv.getContext('2d').drawImage(imgEl, 0, 0, cv.width, cv.height);
+      resolve(cv.toDataURL('image/jpeg', 0.82));
+    };
+    imgEl.onerror = reject;
+    imgEl.src = URL.createObjectURL(file);
+  });
+}
+
+$('tongueFile').onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const url = workerInput.value.trim();
+  const msg = $('aiMsg');
+  msg.className = 'msg';
+  const dataUrl = await compressImage(file);
+  $('previewImg').src = dataUrl;
+  $('previewImg').style.display = 'block';
+  $('guideTip').textContent = '已选照片，可点击重新拍摄';
+
+  if (!url) {
+    msg.className = 'msg err';
+    msg.textContent = '请先在上方填入你部署好的 Cloudflare Worker 地址';
+    return;
+  }
+  localStorage.setItem(WORKER_KEY, url);
+  msg.textContent = '正在调用通义千问辨识舌象…';
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    });
+    const res = await resp.json();
+    if (!resp.ok || res.error) {
+      msg.className = 'msg err';
+      msg.textContent = res.error || `请求失败 (${resp.status})`;
+      return;
+    }
+    if (res.valid === false) {
+      msg.className = 'msg err';
+      msg.textContent = res.reason || '未识别到清晰舌象，请在自然光下重新拍摄';
+      return;
+    }
+    const arr = [res.heart, res.liver, res.spleen, res.kidney];
+    applyScores(arr, res.note);
+    saveRecord(arr, res.note);
+    msg.textContent = `已完成：${res.note}`;
+    setTimeout(() => $('modal').classList.remove('open'), 800);
+  } catch (err) {
+    msg.className = 'msg err';
+    msg.textContent = '网络请求失败，请检查 Worker 地址是否可访问';
+  }
+  e.target.value = '';
+};
+
+// ================= 渲染循环 =================
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h);
@@ -351,7 +500,7 @@ addEventListener('resize', resize);
 resize();
 
 let drag = false, lx = 0, tr = 0, ry = 0;
-addEventListener('pointerdown', e => { if (!e.target.closest('#dock')) { drag = true; lx = e.clientX; } });
+addEventListener('pointerdown', e => { if (!e.target.closest('#dock') && !e.target.closest('#modal')) { drag = true; lx = e.clientX; } });
 addEventListener('pointerup', () => drag = false);
 addEventListener('pointermove', e => { if (drag) { tr += (e.clientX-lx)*.01; lx = e.clientX; } });
 
@@ -365,9 +514,7 @@ function loop() {
     U.uZVal.value[i] = vals[i] / 100;
     avg += vals[i];
   }
-  const speed = 0.65 + (avg/400)*0.7;
-  U.uFlowTime.value += dt * speed;
-
+  U.uFlowTime.value += dt * (0.65 + (avg/400)*0.7);
   ry = L(ry, tr + Math.sin(U.uTime.value*.35)*.22, .06);
   root.rotation.y = ry;
   root.updateMatrixWorld();
