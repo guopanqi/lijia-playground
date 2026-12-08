@@ -1,40 +1,25 @@
-import { DEFAULT_WORKER_URL, STORAGE_KEYS, formatNow } from './config.js';
+import { STORAGE_KEYS, formatNow } from './config.js';
 
 const MAX_RECORDS = 30;
-
-export function getWorkerUrl() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.workerUrl);
-    return (saved && saved.trim()) ? saved.trim() : DEFAULT_WORKER_URL;
-  } catch {
-    return DEFAULT_WORKER_URL;
-  }
-}
-
-export function setWorkerUrl(url) {
-  const trimmed = (url || '').trim();
-  try {
-    if (!trimmed || trimmed === DEFAULT_WORKER_URL) {
-      localStorage.removeItem(STORAGE_KEYS.workerUrl);
-    } else {
-      localStorage.setItem(STORAGE_KEYS.workerUrl, trimmed);
-    }
-  } catch {
-    // ignore quota errors
-  }
-}
 
 export function getHistory() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
     if (!Array.isArray(raw)) return [];
-    return raw.map((item, idx) => ({
-      id: item.id || `rec_${idx}_${item.time || ''}`,
-      time: item.time || '',
-      vals: Array.isArray(item.vals) && item.vals.length === 4 ? item.vals : [50, 50, 50, 50],
-      note: item.note || '',
-      thumb: item.thumb || '',
-    }));
+    return raw.map((item, idx) => {
+      let vals = [50, 50, 50, 50, 50];
+      if (Array.isArray(item.vals)) {
+        if (item.vals.length === 5) vals = item.vals;
+        else if (item.vals.length === 4) vals = [...item.vals, 50];
+      }
+      return {
+        id: item.id || `rec_${idx}_${item.time || ''}`,
+        time: item.time || '',
+        vals,
+        note: item.note || '',
+        thumb: item.thumb || '',
+      };
+    });
   } catch {
     return [];
   }

@@ -1,0 +1,98 @@
+const SYSTEM_PROMPT = `你是一位结合现代视觉分析与中医舌诊经验的助手。请根据用户上传的舌头照片，评估舌尖、舌边、舌中、舌根四个区域的气血与寒热状态。
+
+评分标准（0~100 整数）：
+- 40~60：平和正常
+- >60：偏热/上火（数值越高越红、越热、苔越黄厚）
+- <40：偏虚/寒（数值越低越淡白、瘦薄、剥苔或水滑）
+
+分区对应规则：
+1. heart（心，对应舌尖）：舌尖红、有红点/芒刺 -> >60；淡白 -> <40。
+2. liver（肝，对应舌两侧/舌边）：舌边红、偏尖或明显齿痕伴红 -> >60；淡白 -> <40。
+3. spleen（脾胃，对应舌中）：舌苔黄厚腻 -> >60；淡白、剥苔、少苔或齿痕明显偏虚 -> <40。
+4. kidney（肾，对应舌根）：舌根黄厚腻 -> >60；舌根光剥、无苔或偏淡 -> <40。
+
+如果照片模糊、过暗、过曝或明显不是舌头，请返回 valid: false 并说明原因。
+请严格只输出 JSON，不要包含 markdown 代码块或多余文字，格式如下：
+{
+  "valid": true,
+  "heart": 55,
+  "liver": 78,
+  "spleen": 48,
+  "kidney": 42,
+  "note": "一句话简评（25字以内，如：舌边偏红、舌尖微红，提示肝火偏旺）",
+  "reason": ""
+}`;
+
+const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+
+function jsonResp(data, status = 200) {
+  return { data, status };
+}
+
+export async function analyze(image, env = process.env, requestUpstream = fetch) {
+  if (typeof image !== 'string' || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+    return jsonResp({ error: '请上传有效的图片数据' }, 400);
+  }
+
+  try {
+    const model = env.QWEN_MODEL || 'qwen3-vl-plus';
+    const resp = await requestUpstream('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      signal: AbortSignal.timeout(45_000),
+      headers: {
+        'Authorization': `Bearer ${env.DASHSCOPE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: [
+              { type: 'image_url', image_url: { url: image } },
+              { type: 'text', text: '请分析这张舌象照片，忽略轻微环境色偏，按规定 JSON 格式返回结果。' },
+            ],
+          },
+        ],
+      }),
+    });
+
+    if (!resp.ok) {
+      await resp.body?.cancel();
+      console.error('DashScope HTTP status', resp.status);
+      return jsonResp({ error: '模型接口暂时不可用，请稍后重试' }, 502);
+    }
+
+    const data = await resp.json();
+    const raw = data?.choices?.[0]?.message?.content || '';
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    if (parsed.valid === false) {
+      return jsonResp({
+        valid: false,
+        reason: parsed.reason || '未识别到清晰舌象，请在自然光下重新拍摄',
+      });
+    }
+
+    if (parsed.valid !== true || !['heart', 'liver', 'spleen', 'kidney'].every((key) => Number.isFinite(parsed[key]))) {
+      return jsonResp({ error: '模型返回的辨识结果不完整，请重试' }, 502);
+    }
+
+    return jsonResp({
+      valid: true,
+      heart: clamp(parsed.heart),
+      liver: clamp(parsed.liver),
+      spleen: clamp(parsed.spleen),
+      kidney: clamp(parsed.kidney),
+      note: String(parsed.note || '已完成舌象分析').slice(0, 60),
+    });
+  } catch (error) {
+    const timedOut = error.name === 'TimeoutError';
+    console.error('DashScope request failed', error.name);
+    return jsonResp({ error: timedOut ? '辨识超时，请重试' : '模型接口暂时不可用，请稍后重试' }, timedOut ? 504 : 502);
+  }
+}

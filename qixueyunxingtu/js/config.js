@@ -6,18 +6,20 @@ export const STORAGE_KEYS = {
 };
 
 export const ZONES = [
-  { id: 'heart',  name: '心',   region: '舌尖', pos: [0.0,   0.72,  0.08], side: 'r' },
-  { id: 'liver',  name: '肝',   region: '舌边', pos: [-0.24, 0.36,  0.06], side: 'l' },
-  { id: 'spleen', name: '脾胃', region: '舌中', pos: [0.10,  0.28,  0.08], side: 'r' },
+  { id: 'heart',  name: '心',   region: '舌尖', pos: [0.0,   0.78,  0.08], side: 'l' },
+  { id: 'liver',  name: '肝',   region: '舌边', pos: [-0.24, 0.38,  0.06], side: 'l' },
+  { id: 'spleen', name: '脾胃', region: '舌中', pos: [0.10,  0.18,  0.08], side: 'r' },
   { id: 'kidney', name: '肾',   region: '舌根', pos: [0.0,  -0.08, -0.04], side: 'l' },
+  { id: 'lung',   name: '肺',   region: '舌前', pos: [0.24,  0.58,  0.06], side: 'r' },
 ];
 
 export const PRESETS = {
-  normal: { label: '平和',     vals: [50, 50, 50, 50] },
-  liver:  { label: '肝火旺',   vals: [58, 86, 42, 46] },
-  heart:  { label: '心肾不交', vals: [86, 54, 46, 24] },
-  spleen: { label: '中焦淤滞', vals: [52, 56, 84, 48] },
-  weak:   { label: '气血虚',   vals: [28, 30, 25, 22] },
+  normal: { label: '平和',     vals: [50, 50, 50, 50, 50] },
+  liver:  { label: '肝火旺',   vals: [58, 86, 42, 46, 52] },
+  lung:   { label: '肺热气逆', vals: [58, 52, 48, 44, 86] },
+  heart:  { label: '心肾不交', vals: [86, 54, 46, 24, 52] },
+  spleen: { label: '中焦淤滞', vals: [52, 56, 84, 48, 46] },
+  weak:   { label: '气血虚',   vals: [28, 30, 25, 22, 26] },
 };
 
 export function statusInfo(v) {

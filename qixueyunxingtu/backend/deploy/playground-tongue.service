@@ -1,0 +1,16 @@
+[Unit]
+Description=Playground tongue analysis API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/playground-tongue
+EnvironmentFile=/etc/playground-tongue.env
+ExecStart=/usr/bin/node /opt/playground-tongue/start.mjs
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

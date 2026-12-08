@@ -14,7 +14,7 @@ const activePillText = $('activeDiagnosisText');
 const entryBtn = $('tongueEntryBtn');
 const entryCount = $('entryCount');
 
-let targetVals = [50, 50, 50, 50];
+let targetVals = [50, 50, 50, 50, 50];
 let curPreset = 'normal';
 let customNote = '';
 let activeRecord = null;
@@ -136,14 +136,16 @@ function refreshUI() {
     }
   });
 
-  const [heart, liver, spleen, kidney] = targetVals;
-  const avg = Math.round((heart + liver + spleen + kidney) / 4);
+  const [heart, liver, spleen, kidney, lung] = targetVals;
+  const avg = Math.round((heart + liver + spleen + kidney + lung) / 5);
   if (customNote) {
     summaryEl.textContent = customNote;
   } else if (heart > 60 && kidney < 40) {
     summaryEl.textContent = `心肾不交 · 水少火浮（上焦心火浮炎，下焦肾水不足，腰腹断流）`;
   } else if (liver > 60 && spleen < 45) {
     summaryEl.textContent = `肝木克脾 · 左路肝火横逆冲撞中焦`;
+  } else if (lung > 60 && hots.length === 1) {
+    summaryEl.textContent = `肺热气逆 · 右路肃降受阻，气机反冲上胸`;
   } else if (spleen > 60 && hots.length === 1) {
     summaryEl.textContent = `中焦淤滞 · 脾胃气机在腹部聚团受阻`;
   } else if (hots.length) {
@@ -151,7 +153,7 @@ function refreshUI() {
   } else if (lows.length) {
     summaryEl.textContent = `综合气血 ${avg} · ${lows.join('、')} 偏虚，环流迟缓`;
   } else {
-    summaryEl.textContent = `综合气血 ${avg} · 一气周流，左升右降平和运转`;
+    summaryEl.textContent = `综合气血 ${avg} · 五脏和调，左肝升、右肺降一气周流`;
   }
 
   if (activeRecord) {

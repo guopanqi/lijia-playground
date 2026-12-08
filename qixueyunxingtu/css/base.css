@@ -211,6 +211,10 @@ canvas#c {
   gap: 4px;
 }
 
+.row:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .row-top {
   display: flex;
   justify-content: space-between;

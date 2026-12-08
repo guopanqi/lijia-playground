@@ -1,4 +1,4 @@
-import { DEFAULT_WORKER_URL, ZONES, statusInfo } from './config.js';
+import { TONGUE_API_URL, ZONES, statusInfo } from './config.js';
 import {
   clearHistory,
   deleteRecord,
@@ -170,15 +170,14 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
       return;
     }
 
-    const url = DEFAULT_WORKER_URL;
-
     scanStatus.textContent = '通义千问正在辨识舌质与舌苔…';
     const stageTimer = setTimeout(() => {
-      if (isScanning) scanStatus.textContent = '正在映射心、肝、脾胃、肾四区气血…';
+      if (isScanning) scanStatus.textContent = '正在映射心、肝、脾胃、肺、肾五脏气血…';
     }, 2400);
 
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(TONGUE_API_URL, {
+        signal: AbortSignal.timeout(55_000),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: dataUrl }),
@@ -195,7 +194,10 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
         return;
       }
 
-      const vals = [res.heart, res.liver, res.spleen, res.kidney];
+      const vals = [res.heart, res.liver, res.spleen, res.kidney, res.lung ?? 50];
+      if (res.valid !== true || !vals.every(Number.isFinite)) {
+        throw new Error('辨识服务返回的结果不完整，请重试。');
+      }
       const record = saveRecord({ vals, note: res.note, thumb: thumbUrl });
       viewfinder.classList.remove('scanning');
       renderHistory();
@@ -259,7 +261,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
       histContainer.innerHTML = `
         <div class="hist-empty">
           <div>还没有舌诊记录</div>
-          <div style="font-size:11px;line-height:1.6">每日晨起拍一张舌象，即可追踪你的心、肝、脾胃、肾气血变化</div>
+          <div style="font-size:11px;line-height:1.6">每日晨起拍一张舌象，即可追踪你的心、肝、脾胃、肺、肾五脏气血变化</div>
           <button type="button" class="btn-secondary" id="goFirstScan">去拍第一张舌象</button>
         </div>`;
       const goBtn = document.getElementById('goFirstScan');
@@ -275,7 +277,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
       const card = document.createElement('div');
       card.className = 'hist-card' + (item.id === activeRecordId ? ' current' : '');
 
-      const avg = Math.round(item.vals.reduce((a, b) => a + b, 0) / 4);
+      const avg = Math.round(item.vals.reduce((a, b) => a + b, 0) / item.vals.length);
       const avgInfo = statusInfo(avg);
 
       const mediaHtml = item.thumb
