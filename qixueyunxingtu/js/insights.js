@@ -1,4 +1,5 @@
 import { ZONES, statusInfo, ADVICE, MUSIC } from './config.js';
+import { createSynth } from './music.js';
 
 // ---- 今日调养 ----
 // 只突出最需要关注的一脏：一句标题 + 吃/动/忌各一行；其余脏腑折叠成小标签
@@ -27,29 +28,38 @@ export function renderAdvice(el, vals, onClose) {
       <div class="adv-line"><em>忌</em>${a.avoid}</div>
       <div class="adv-foot">
         <span class="adv-sport ${hot && a.noHeavy ? 'rest' : ''}">${hot && a.noHeavy ? '今日宜轻运动' : '可正常运动'}</span>
-        ${MUSIC[z.id] ? `<button type="button" class="music-btn" data-zone="${z.id}" data-url="${MUSIC[z.id]}">▶ ${z.name}之乐</button>` : ''}
+        <button type="button" class="music-btn" data-zone="${z.id}" data-hot="${hot ? 1 : 0}" data-url="${MUSIC[z.id] || ''}">▶ ${z.name}之乐</button>
       </div>
       ${others.length ? `<div class="adv-others">另有 ${others.map(o => `<button type="button" data-i="${o.i}">${ZONES[o.i].name}${o.v > 50 ? '旺' : '虚'}</button>`).join('')}</div>` : ''}`;
     el.querySelectorAll('.adv-others button').forEach(b => b.addEventListener('click', () => {
-      advState.pick = +b.dataset.i; renderAdvice(el);
+      advState.pick = +b.dataset.i; haltPlayer(); renderAdvice(el); autoPlay(el);
     }));
     el.querySelectorAll('.music-btn').forEach(btn => btn.addEventListener('click', () => toggleMusic(btn)));
   }
   el.querySelector('.adv-close').addEventListener('click', () => advState.onClose && advState.onClose());
 }
 
-let audio = null;
+let player = null;
 let playingBtn = null;
+function setBtn(btn, on) { if (btn) btn.textContent = btn.textContent.replace(on ? '▶' : '⏸', on ? '⏸' : '▶'); }
+function haltPlayer() {
+  if (player) player.stop();
+  player = null;
+  setBtn(playingBtn, false);
+  playingBtn = null;
+}
 function toggleMusic(btn) {
-  if (audio && playingBtn === btn) {
-    audio.pause(); btn.textContent = btn.textContent.replace('⏸', '▶'); playingBtn = null; return;
+  if (playingBtn === btn) return haltPlayer();
+  haltPlayer();
+  if (btn.dataset.url) {
+    const a = new Audio(btn.dataset.url);
+    a.loop = true;
+    a.play().catch(() => {});
+    player = { stop: () => a.pause() };
+  } else {
+    player = createSynth(btn.dataset.zone, btn.dataset.hot === '1');
   }
-  if (audio) audio.pause();
-  if (playingBtn) playingBtn.textContent = playingBtn.textContent.replace('⏸', '▶');
-  audio = new Audio(btn.dataset.url);
-  audio.loop = true;
-  audio.play().catch(() => {});
-  btn.textContent = btn.textContent.replace('▶', '⏸');
+  setBtn(btn, true);
   playingBtn = btn;
 }
 export function autoPlay(el, vals) {
@@ -57,11 +67,7 @@ export function autoPlay(el, vals) {
   const btn = el.querySelector('.music-btn');
   if (btn && playingBtn !== btn) toggleMusic(btn);
 }
-export function stopMusic() {
-  if (audio) audio.pause();
-  if (playingBtn) playingBtn.textContent = playingBtn.textContent.replace('⏸', '▶');
-  playingBtn = null;
-}
+export function stopMusic() { haltPlayer(); }
 
 // ---- 折线图 ----
 export const COLORS = ['#ff8a7a', '#8fd18f', '#f0c97a', '#7fc8ff', '#c9a0ff'];
