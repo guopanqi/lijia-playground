@@ -1,3 +1,4 @@
+import { renderTrend, stopMusic } from './insights.js';
 import { TONGUE_API_URL, ZONES, statusInfo } from './config.js';
 import {
   clearHistory,
@@ -47,7 +48,7 @@ function renderOrganBars(vals) {
   }).join('');
 }
 
-export function createTongueController({ onVisualize, onHistoryChange }) {
+export function createTongueController({ onVisualize, onHistoryChange, onReplay }) {
   const backdrop = document.getElementById('tongueBackdrop');
   const sheet = document.getElementById('tongueSheet');
   const closeBtn = document.getElementById('tsCloseBtn');
@@ -79,6 +80,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
   const clearHistBtn = document.getElementById('clearHistBtn');
   const histContainer = document.getElementById('histContainer');
 
+  let trendDays = 7;
   let activeTab = 'scan';
   let activeRecordId = null;
   let pendingRecord = null;
@@ -105,6 +107,7 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
   function close() {
     backdrop.classList.remove('open');
     sheet.classList.remove('open');
+    stopMusic();
   }
 
   closeBtn.addEventListener('click', close);
@@ -260,6 +263,10 @@ export function createTongueController({ onVisualize, onHistoryChange }) {
     histCountLabel.textContent = `共 ${list.length} 条记录（点击即可回放）`;
     clearHistBtn.style.display = list.length ? 'inline-block' : 'none';
     if (onHistoryChange) onHistoryChange(list.length);
+    renderTrend(document.getElementById('trendBox'), list, +document.getElementById('trendBox').dataset.days || trendDays, recs => {
+      close();
+      onReplay(recs);
+    });
 
     if (!list.length) {
       histContainer.innerHTML = `

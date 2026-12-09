@@ -31,11 +31,14 @@
   flex-direction: column;
   overflow: hidden;
   transform: translateX(calc(100% + 28px));
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.34s;
 }
 
 #tongueSheet.open {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
 @media (max-width: 640px) {
@@ -742,3 +745,13 @@
   color: var(--ink-muted);
   text-align: center;
 }
+
+/* 趋势 & 调养 */
+.trend-box { margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.trend-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.trend-switch { display: flex; gap: 4px; }
+.trend-switch button { padding: 3px 10px; font-size: 11px; }
+.trend-svg { width: 100%; height: auto; }
+.trend-legend { display: flex; gap: 10px; font-size: 11px; color: var(--ink-dim); margin: 4px 0 8px; }
+.trend-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
+.trend-play { width: 100%; }
