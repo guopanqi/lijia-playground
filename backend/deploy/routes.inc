@@ -1,4 +1,4 @@
-location ~ ^/api/(tongue|intake(/(status|photo|stream))?)$ {
+location ~ ^/api/(tongue|summary|intake(/(status|photo|stream))?)$ {
     limit_req zone=playground_post burst=8 nodelay;
     limit_req zone=playground_voice burst=6 nodelay;
     limit_req_status 429;

@@ -359,3 +359,76 @@ nav.record-active .record{visibility:hidden}
 .backup summary,.backup button{cursor:pointer}
 .backup button{font:inherit;color:inherit;border:1px solid #78695755;border-radius:20px;padding:6px 16px;margin-right:12px;background:transparent}
 .backup input[hidden]{display:none}
+
+/* 今日小结 */
+.pill.summary-link{margin-top:8px}
+.break-row.focus{background:#fffaf0;outline:1px solid var(--red);outline-offset:3px}
+.demo-note{margin:10px 0 0;text-align:center;font-size:12px;color:var(--red);letter-spacing:.1em}
+.sum-hero{margin-top:14px;padding:16px 4px 14px;border-bottom:1px solid var(--ink);text-align:center}
+.sum-hero small{display:block;font-size:12px;letter-spacing:.2em;color:var(--soft)}
+.sum-hero strong{font-size:52px;font-weight:500;line-height:1.1}
+.sum-hero .state{margin-left:10px;color:var(--red);font-size:18px;letter-spacing:.3em}
+.sum-hero p{margin-top:8px;font-size:15px;line-height:1.8}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.dim-card{position:relative;display:block;padding:12px 12px 14px;border:1px solid #d9c7ae;border-radius:6px;background:#fffaf0b3;color:var(--ink);text-decoration:none}
+.dim-card h3{display:flex;align-items:baseline;gap:6px;font-size:16px;font-weight:600}
+.dim-card h3 em{margin-left:auto;font-style:normal;font-size:14px;font-weight:400}
+.dim-icon{color:var(--soft)}
+.dim-card p{margin-top:8px;font-size:13px;line-height:1.6;color:var(--soft)}
+.seal{display:inline-block;margin-top:8px;padding:1px 7px;border:1px solid currentColor;border-radius:2px;font-size:12px;font-weight:400;letter-spacing:.2em}
+.seal.gain{color:var(--blue)}.seal.loss{color:var(--red)}.seal.even{color:var(--soft)}.seal.none{color:#a99a88;border-style:dashed}
+.dim-card.loss{border-color:var(--red);background:#fbe9de99}
+.dim-card.none{border-style:dashed}
+.dim-grid .dim-card:last-child:nth-child(odd){grid-column:1/-1}
+.sum-block{margin-top:18px;padding-top:10px;border-top:1px solid var(--ink)}
+.sum-block h2{color:var(--red);font-size:12px;letter-spacing:.2em;font-weight:400}
+.sum-block.todo label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.5}
+.sum-block.todo input{margin-top:5px;accent-color:var(--red)}
+.sum-block.todo em{font-style:normal;color:var(--red);margin-right:8px;font-size:13px}
+.sum-ledger{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sum-block ul{list-style:none;padding:0;margin:6px 0 0}
+.sum-block li{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sum-block li small{margin-left:5px;font-size:11px;color:var(--soft)}
+.sum-cta{display:block;margin:22px 0 0;padding:11px;border:1px solid var(--ink);border-radius:4px;text-align:center;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.1em}
+.sum-cta.quiet{border:0;color:var(--soft);margin-top:6px;font-size:13px}
+.sum-empty{text-align:center;margin-top:16px;font-size:13px}
+.page.summary{padding-bottom:40px}
+
+/* 小结 v2:信息卡与状态符号 */
+.folio h1 .mood-mark{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:8px;border-radius:50%;background:#fff4e2;box-shadow:0 0 0 1px #ecd9bd;font-size:15px;letter-spacing:0;vertical-align:2px}
+.ai-note{display:block;margin-top:6px;font-size:11px;color:var(--soft);letter-spacing:.1em}
+.dim-grid{grid-template-columns:1fr;gap:10px}
+.dim-card{padding:12px 14px}
+.dim-card h3 .seal{margin:0 0 0 4px;padding:0 6px;font-size:11px}
+.dim-card .fact{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink)}
+.dim-card .advice{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;line-height:1.6;color:var(--soft);display:flex;gap:8px}
+.dim-card .advice i{flex:none;align-self:flex-start;margin-top:3px;padding:0 5px;border-radius:2px;background:var(--red);color:var(--paper);font-style:normal;font-size:11px;line-height:1.5}
+.dim-grid .dim-card:last-child:nth-child(odd){grid-column:auto}
+
+/* 小结 v3:紧凑顶栏 + 两列/单列 */
+.sum-bar{display:flex;align-items:center;gap:10px;min-height:44px}
+.sum-bar .back{margin:0;color:var(--ink);display:flex}
+.sum-bar .mood-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff4e2;box-shadow:0 0 0 1px #ecd9bd;font-size:17px}
+.sum-bar .bar-date{font-size:12px;color:var(--soft);letter-spacing:.1em}
+.sum-bar strong{margin-left:auto;font-size:26px;font-weight:500}
+.sum-hero{margin-top:6px;padding:8px 2px 12px;text-align:left}
+.sum-hero p{margin:0;font-size:14px;line-height:1.7}
+.layout-switch{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.layout-switch a{padding:2px 10px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--soft);text-decoration:none}
+.layout-switch a[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dim-grid{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dim-grid .dim-card:last-child:nth-child(odd){grid-column:1/-1}
+.dim-grid.list{grid-template-columns:1fr}
+.dim-grid:not(.list) .dim-card{padding:10px 11px}
+.dim-grid:not(.list) .dim-card h3{font-size:14px;gap:4px}
+.dim-grid:not(.list) .dim-card h3 em{font-size:12px}
+.dim-grid:not(.list) .dim-card .fact{font-size:13px;line-height:1.55;margin-top:6px}
+.dim-grid:not(.list) .dim-card .advice{font-size:12.5px;line-height:1.55;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px}
+.dim-grid:not(.list) .dim-card .advice i{align-self:flex-start;margin-top:0}
+
+/* 小结 v4:存款/消耗一句话,沿用「近七日最大进项」的小方框 */
+.sum-note{margin-top:12px;padding:10px 12px;border:1px solid #d9c7ae;border-radius:6px;background:#fffaf0b3}
+.sum-note b{display:block;font-weight:400;font-size:11px;letter-spacing:.1em;color:var(--soft)}
+.sum-note p{margin:0;font-size:14px;line-height:1.8}
+.sum-note.save b{color:var(--blue)}
+.sum-note.spend b{color:var(--red)}

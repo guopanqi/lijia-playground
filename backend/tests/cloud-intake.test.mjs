@@ -162,3 +162,24 @@ test('停顿后的菜名更新同一餐，保留具体标题、原餐次和时�
   assert.equal(dinner.action,'create');
   assert.equal(dinner.fields.meal,'晚');
 });
+
+test('今日小结请求校验输入并返回五维文字',async t=>{
+  const dims=Object.fromEntries(['睡','食','动','情','便'].map(k=>[k,{fact:k+'状况',advice:k+'建议'}]));
+  const provider=createQwenProvider({key:'test-only',fetchImpl:async(url,request)=>{
+    const body=JSON.parse(request.body);
+    assert.equal(body.response_format.json_schema.name,'daily_summary');
+    return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({headline:'今天慢一点',saved:'顺畅',spent:'晚睡',dims})}}]}));
+  }});
+  const server=createPlaygroundServer({provider});
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>server.close());
+  const address='http://127.0.0.1:'+server.address().port+'/api/summary';
+  const payload={day:'2026-12-18',score:70,state:'饱满',dims:['睡','食','动','情','便'].map(type=>({type,status:'even',total:0,records:[]}))};
+  const post=(body,origin='https://guopanqi.github.io')=>fetch(address,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let response=await post(payload);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).dims.睡.advice,'睡建议');
+  assert.equal((await post(payload,'https://evil.example')).status,403);
+  assert.equal((await post({...payload,dims:[]})).status,400);
+});

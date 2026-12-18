@@ -1,11 +1,13 @@
 import {downloadBackup,mergeBackup} from './backup.js';
-import {cloudIntakeAvailable, interpretWithCloud, interpretPhotoWithCloud, openCloudVoice} from './cloud-voice.js';
+import {cloudIntakeAvailable, summarizeWithCloud, interpretWithCloud, interpretPhotoWithCloud, openCloudVoice} from './cloud-voice.js?v=summary';
 import {createIntakeQueue} from './intake-queue.js';
 import {intradayScores, matchTrendPoints} from './trend.js';
 import {recordDescription, estimatedBedtime} from './record-copy.js';
 import {interpretIntake, draftRetraction} from './intake.js';
 import {MOVEMENT_INTENSITIES, movementFacts, RECORD_VERSION, MEALS, FOOD_TRAITS, MOODS, BOWEL_STATES, mood, bowelState, hasBlood} from './records.js';
 import { TYPES, VERSION, dayOf, shift, localTime, settle, reminder, contributions } from './rules.js?v=daily-totals';
+
+import { summarize, summaryPayload, demoEntries, demoSummary, stateMark } from './summary.js';
 
 const app = document.querySelector('#app');
 const key = 'qixue-ledger-v1';
@@ -27,7 +29,9 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;'
 const state = n => n>=85?'充盈':n>=70?'饱满':n>=55?'平和':n>=40?'虚浮':'亏耗';
 const shortDate = d => d.slice(5).replace('-',' 月 ')+' 日';
 const now = () => new Date().toISOString();
-const page = () => ['record','ledger','why'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+const hashPage = () => location.hash.slice(1).split('?')[0];
+const hashParam = name => new URLSearchParams(location.hash.split('?')[1]||'').get(name);
+const page = () => ['record','ledger','why','summary'].includes(hashPage()) ? hashPage() : 'today';
 function save(next) {
   try { localStorage.setItem(key,JSON.stringify(next)); entries=next; return true; }
   catch { notice='本机存储暂不可用，请保留当前页面后重试。'; return false; }
@@ -80,13 +84,14 @@ function home(day,calc) {
   return '<header><div><h1>'+branch+'时</h1><span class="date">'+shortDate(day)+' · '+lunar+'</span></div></header>'+
     '<section class="hero"><button type="button" class="orb-link" data-orb aria-label="气血 '+calc.score.toFixed(1)+'"><div class="orb" aria-hidden="true" style="--warmth:'+Math.round(Math.min(1,Math.max(0,(calc.score-36)/26))*100)+'%;--presence:'+(0.62+calc.score*.003)+'"><div class="halo"></div><div class="ember"></div><div class="mist"></div></div></button>'+
     '<div class="state">'+label+'</div><span class="explain">气血 <b>'+calc.score.toFixed(1)+'</b></span>'+
-    '<a class="pill" href="#ledger">今日　养 '+amount(calc.gain)+'　耗 '+amount(calc.loss)+' <span aria-hidden="true">›</span></a></section>'+
+    '<a class="pill" href="#ledger">今日　养 '+amount(calc.gain)+'　耗 '+amount(calc.loss)+' <span aria-hidden="true">›</span></a><a class="pill summary-link" href="#summary">今日小结 <span aria-hidden="true">›</span></a></section>'+
     '<div class="moment"><span>今日宜</span><p>'+({便:'有关排便的记录需要留意。',睡:'今晚可以早一点休息。',情:'给自己留片刻安静。'}[suggestions[0]?.[0]]??'规律饮食，适量活动。')+'</p></div>'+
     (suggestions.length?'<section class="suggestions"><div class="advice-heading"><h2>今日建议</h2><small>'+('一二三'[suggestions.length-1])+'则</small></div>'+
       suggestions.map(([type,title,sub])=>'<div class="suggestion"><span>'+type+'</span><div>'+title+(sub?'<small>'+sub+'</small>':'')+'</div></div>').join('')+'</section>':'');
 }
 function why(day,calc,days) {
   const detail = type => calc.lines.filter(e=>e.type===type && e.points && e.id).map(e=>e.tags.filter(Boolean)[0]||e.parts.at(0)?.[0]||e.title)[0]||'';
+  const focusDim=hashParam('dim');
   const previous=calc.previous*.9;
   const subtotal=previous+6+calc.net;
   const values=[['昨日留存',previous,calc.previous.toFixed(1)+' × 0.9'],['回归基线',6,'向 60 回落'],
@@ -114,9 +119,61 @@ function why(day,calc,days) {
   const summary=[calc.dimensions[high]>0?'今日「'+high+'」是最大的进项。':'',calc.dimensions[low]<0?'今日「'+low+'」耗 '+signed(calc.dimensions[low])+'。':''].join('')||'今日的养与耗相抵后，气血会随账本记录变化。';
   return '<header class="folio"><a class="back" href="#today" aria-label="返回">'+backIcon+'</a><h1>察其所以</h1><span></span></header>'+
     '<div class="formula"><span>今日气血是怎么来的</span><small>公式：昨日 × 0.9 + 6 + 今日净值</small></div><div class="breakdown">'+segments.map(({label,n,note,start,end,kind})=>
-    '<div class="break-row '+kind+'"><div>'+label+(note?'<small>'+escape(note)+'</small>':'')+'</div><span class="bar" aria-hidden="true"><i class="'+kind+'" style="--offset:'+(Math.min(start,end)-left)/scale*100+'%;--fill:'+Math.abs(end-start)/scale*100+'%"></i></span>'+(['retained','final'].includes(kind)?'<span>'+n.toFixed(1)+'</span>':amount(n))+'</div>').join('')+
+    '<div class="break-row '+kind+(label===focusDim?' focus':'')+'"><div>'+label+(note?'<small>'+escape(note)+'</small>':'')+'</div><span class="bar" aria-hidden="true"><i class="'+kind+'" style="--offset:'+(Math.min(start,end)-left)/scale*100+'%;--fill:'+Math.abs(end-start)/scale*100+'%"></i></span>'+(['retained','final'].includes(kind)?'<span>'+n.toFixed(1)+'</span>':amount(n))+'</div>').join('')+
     '</div><small class="axis-note">横轴以 60 为基线，仅示意各项的相对长短</small><section class="why-note"><h2>察其所以</h2><p>'+summary+'</p></section>'+
     '<div class="week-extremes">'+extremes.map((e,i)=>'<div><small>近七日最大'+(i?'亏空':'进项')+'</small><p>'+(e?escape(e[0])+' '+amount(e[1]):'—')+'</p></div>').join('')+'</div>';
+}
+const summaryPending=new Set();
+let summaryResult=null, failedSummary=null;
+function summaryAI(day,payload) {
+  const text=JSON.stringify(payload);
+  let hash=0;
+  for(const ch of text)hash=(hash*31+ch.charCodeAt(0))|0;
+  const cacheKey='qixue-summary-v2-'+day+'-'+hash;
+  if(summaryResult?.key===cacheKey)return {data:summaryResult.data};
+  if(failedSummary===cacheKey)return {failed:true};
+  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached)return {data:cached};}catch{}
+  if(!cloudEnabled||summaryPending.has(cacheKey))return {pending:summaryPending.has(cacheKey)};
+  summaryPending.add(cacheKey);
+  summarizeWithCloud(payload).then(data=>{
+    summaryResult={key:cacheKey,data};
+    try{
+      Object.keys(localStorage).filter(k=>k.startsWith('qixue-summary-')&&k!==cacheKey).forEach(k=>localStorage.removeItem(k));
+      localStorage.setItem(cacheKey,JSON.stringify(data));
+    }catch{}
+  }).catch(()=>{failedSummary=cacheKey;}).finally(()=>{summaryPending.delete(cacheKey);if(page()==='summary'&&!detail)render();});
+  return {pending:true};
+}
+function summaryPage(today,calc,days) {
+  const demo=hashParam('demo')!==null;
+  const list=demo?demoEntries(today):entries;
+  const view=demo?settle(list,today):days;
+  const c=view.get(today)||calc;
+  const hasRecords=c.lines.some(e=>e.id);
+  let ai=demo?demoSummary:null, note=demo?'示例文字':'';
+  if(!demo&&hasRecords){
+    const result=summaryAI(today,summaryPayload(today,c,state(c.score),localTime));
+    ai=result.data??null;
+    note=ai?'AI 小结 · 仅供生活参考':result.pending?'小结生成中…':result.failed?'暂时无法生成 AI 小结，已显示本地小结。 <button data-summary-retry>重试</button>':'';
+  }
+  const s=summarize(today,c,ai);
+  const label={gain:'养',loss:'耗',even:'平',none:'未记'};
+  const card=d=>{
+    const body='<h3><span class="dim-icon" aria-hidden="true">'+d.icon+'</span>'+d.name+'<b class="seal '+d.status+'">'+label[d.status]+'</b><em>'+(d.recorded?signed(d.total):'—')+'</em></h3>'+
+      '<p class="fact">'+escape(d.fact)+'</p>'+
+      '<p class="advice"><i>宜</i>'+escape(d.advice)+'</p>';
+    return demo?'<div class="dim-card '+d.status+'">'+body+'</div>':'<a class="dim-card '+d.status+'" href="#why?dim='+encodeURIComponent(d.type)+'">'+body+'</a>';
+  };
+  const items=rows=>rows.length?rows.map(e=>'<li><span>'+escape(e.name)+'<small>'+e.type+'</small></span>'+amount(e.p)+'</li>').join(''):'<li class="muted">暂无</li>';
+  return '<header class="sum-bar"><a class="back" href="#today" aria-label="返回">'+backIcon+'</a><span class="mood-mark" aria-hidden="true">'+stateMark(state(c.score))+'</span><span class="bar-date">'+shortDate(today)+'</span><strong>'+c.score.toFixed(1)+'</strong></header>'+
+    (demo?'<p class="demo-note">示例数据 · 仅作预览,不会写入你的账本</p>':'')+
+    '<section class="sum-hero"><p>'+escape(s.verdict)+'</p>'+(note?'<small class="ai-note">'+note+'</small>':'')+'</section>'+
+    '<div class="dim-grid">'+s.dims.map(card).join('')+'</div>'+
+    '<section class="sum-block todo"><h2>明日三件事</h2>'+(s.todos.length?s.todos.map(t=>'<label><input type="checkbox"><span><em>'+t.type+'</em>'+escape(t.text)+'</span></label>').join(''):'<p class="muted">先记一笔,才有建议。</p>')+'</section>'+
+    '<section class="sum-note save"><p><b>今日存款</b>'+escape(s.saved)+'</p></section>'+
+    '<section class="sum-note spend"><p><b>今日消耗</b>'+escape(s.spent)+'</p></section>'+
+    (demo?'<a class="sum-cta" href="#summary">返回我的小结</a>':(list.length?'':'<p class="muted sum-empty">还没有记录。</p>')+'<a class="sum-cta" href="#summary?demo">查看示例小结</a>')+
+    (demo?'':'<a class="sum-cta quiet" href="#why">察其所以 · 看分数怎么算出来 ›</a>');
 }
 const backIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const closeIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
@@ -398,7 +455,7 @@ function render() {
   const oldNav=nav.querySelector('[aria-current=page]');
   const openingRecord=page()==='record' && !recordOverlay;
   const current=page(), today=dayOf(now()), days=settle(entries,today), calc=days.get(today);
-  const views={today:()=>home(today,calc),why:()=>why(today,calc,days),ledger:()=>ledger(today,days),record};
+  const views={today:()=>home(today,calc),why:()=>why(today,calc,days),summary:()=>summaryPage(today,calc,days),ledger:()=>ledger(today,days),record};
   const basePage=current==='record' ? recordOrigin()?.page||'today' : current;
   if(openingRecord){
     app.querySelector('.record-exit')?.remove();
@@ -418,10 +475,10 @@ function render() {
   else if(current!=='record'){
     app.innerHTML='<div class="page '+current+'">'+views[current]()+ (notice&&current!=='record'?'<p class="capture-error" role="status">'+escape(notice)+'</p>':'')+'</div>';
   }
-  nav.hidden=basePage==='why';
+  nav.hidden=basePage==='why'||basePage==='summary';
   nav.inert=current==='record' || Boolean(detail);
   document.querySelectorAll('[data-nav]').forEach(a=>{
-    if (a.dataset.nav===(basePage==='why'?'today':basePage)) a.setAttribute('aria-current','page');
+    if (a.dataset.nav===(basePage==='why'||basePage==='summary'?'today':basePage)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
   const selectedNav=nav.querySelector('[aria-current=page]');
@@ -906,6 +963,7 @@ document.addEventListener('click',event=>{
   if(!button)return;
   const d=button.dataset;
   if (!Object.keys(d).length) return;
+  if('summaryRetry' in d){failedSummary=null;render();return;}
   if('export' in d){downloadBackup(read());return;}
   if('import' in d){app.querySelector('[data-backup]').click();return;}
   if('detailBack' in d){returnFromDetail();return;}
@@ -1015,6 +1073,7 @@ if(history.state?.detail&&!resumeEntry)history.replaceState(null,'');
 let activeDay=dayOf(now());
 setInterval(()=>{const day=dayOf(now());if(day!==activeDay&&!detail&&page()!=='record'){activeDay=day;render();}},20000);
 render();
+void cloudStatus.then(enabled=>{if(enabled&&page()==="summary"&&!detail)render();});
 if(resumeEntry)editor(resumeEntry.type,resumeEntry,true);
 
 app.addEventListener('change',async event=>{

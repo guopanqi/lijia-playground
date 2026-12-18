@@ -2,6 +2,7 @@ import {createServer} from 'node:http';
 import {WebSocket,WebSocketServer} from 'ws';
 import {tongueHandler} from './tongue.mjs';
 import {intakeInput} from './intake/intake-request.js';
+import {summaryInput} from './intake/summary.js';
 import {cardOperations} from '../health-bank/intake-contract.js';
 
 export function createPlaygroundServer({provider,env=process.env}={}) {
@@ -22,7 +23,7 @@ export function createPlaygroundServer({provider,env=process.env}={}) {
       return send(ready ? 200 : 503, { ok: ready });
     }
 
-    if (!['/api/tongue','/api/intake','/api/intake/photo','/api/intake/status'].includes(path))
+    if (!['/api/tongue','/api/intake','/api/intake/photo','/api/intake/status','/api/summary'].includes(path))
       return send(404,{error:'Not found'});
     res.setHeader('Vary','Origin');
     if (req.headers.origin) {
@@ -49,6 +50,16 @@ export function createPlaygroundServer({provider,env=process.env}={}) {
         cardOperations(operations,input.drafts,input.text,input.at,()=> 'validation-id',photo?'照片':'语音');
         return send(200,{operations});
       }catch{return send(502,{error:'Card interpretation failed'});}
+    }
+    if(req.method==='POST'&&path==='/api/summary'){
+      if(!allowed(req))return send(403,{error:'Origin rejected'});
+      if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Expected JSON'});
+      if(!provider?.summarize)return send(503,{error:'Provider is not configured'});
+      let input;
+      try{input=await summaryInput(req);}
+      catch{return send(400,{error:'Invalid summary input'});}
+      try{return send(200,await provider.summarize(input));}
+      catch{return send(502,{error:'Summary failed'});}
     }
     return send(405,{error:'Method not allowed'});
   });

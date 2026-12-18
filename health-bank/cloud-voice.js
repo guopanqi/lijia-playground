@@ -26,6 +26,14 @@ export async function interpretWithCloud(text,drafts,at,source,focusedDraftId){
   return cardOperations((await response.json()).operations,drafts,text,at,()=>crypto.randomUUID(),source);
 }
 
+export async function summarizeWithCloud(payload){
+  const response=await fetch(api+'/api/summary',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(16000),body:JSON.stringify(payload)
+  });
+  if(!response.ok)throw new Error('Cloud summary failed');
+  return response.json();
+}
+
 export function openCloudVoice(handlers) {
   const context=new AudioContext();
   const resume=context.resume();

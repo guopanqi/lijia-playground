@@ -7,6 +7,7 @@
 | 路径 | 用途 |
 | --- | --- |
 | GET /healthz | 密钥配置检查 |
+| POST /api/summary | 根据当天五维记录生成今日小结，使用独立提示词 |
 | POST /api/tongue | 舌象分析 |
 | GET /api/intake/status | 录入服务状态 |
 | POST /api/intake 和 /api/intake/photo | 文字和照片成卡 |

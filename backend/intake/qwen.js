@@ -2,6 +2,7 @@ import {openParaformer} from './paraformer.js';
 import {randomUUID} from 'node:crypto';
 import WebSocket from 'ws';
 import Ajv from 'ajv';
+import {requestSummary} from './summary.js';
 import {simpleMealOperation} from '../../health-bank/meal-intake.js';
 import {categoryFields, intakeSchema} from '../../health-bank/intake-contract.js';
 
@@ -70,6 +71,10 @@ export function createQwenProvider({key,workspace,fetchImpl=fetch,Socket=WebSock
           ['title','description','at'].includes(name)||Object.hasOwn(categoryFields[operation.category],name)));
         return Object.keys(fields).length ? {...operation,fields} : operation;
       });
+    },
+    summarize(input){
+      return requestSummary({input,fetchImpl,authorization,model:textModel,
+        url:textUrl??`https://${host}/compatible-mode/v1/chat/completions`});
     },
     transcribe(emit){
       if(asrModel==='paraformer-realtime-v2')

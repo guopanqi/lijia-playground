@@ -17,7 +17,7 @@ test('Pages 预检覆盖全部接口，拒绝其他来源',async t=>{
   await once(server,'listening');
   t.after(()=>server.close());
   const base='http://127.0.0.1:'+server.address().port;
-  for(const path of ['/api/tongue','/api/intake','/api/intake/status','/api/intake/photo']){
+  for(const path of ['/api/summary','/api/tongue','/api/intake','/api/intake/status','/api/intake/photo']){
     const origin='https://guopanqi.github.io';
     const response=await fetch(base+path,{method:'OPTIONS',headers:{origin}});
     assert.equal(response.status,204);
