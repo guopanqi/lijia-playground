@@ -1,37 +1,10 @@
-import { createServer } from 'node:http';
 import { analyze } from './analyze.mjs';
 
 const MAX_BODY_BYTES = 1024 * 1024;
 
-export function createTongueServer({ env = process.env, requestUpstream = fetch } = {}) {
-  const allowedOrigins = new Set((env.ALLOWED_ORIGINS || 'https://guopanqi.github.io').split(',').map((origin) => origin.trim()));
+export function tongueHandler(env, requestUpstream = fetch) {
   let activeRequests = 0;
-
-  return createServer({ requestTimeout: 15_000 }, async (req, res) => {
-    const path = req.url.split('?', 1)[0];
-    function send(status, data) {
-      res.setHeader('Cache-Control', 'no-store');
-      if (data !== undefined) res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.writeHead(status).end(JSON.stringify(data));
-    }
-
-    if (req.method === 'GET' && path === '/healthz') {
-      const ready = Boolean(env.DASHSCOPE_API_KEY);
-      return send(ready ? 200 : 503, { ok: ready });
-    }
-    if (path !== '/api/tongue') return send(404, { error: '接口不存在' });
-
-    const origin = req.headers.origin;
-    res.setHeader('Vary', 'Origin');
-    if (origin) {
-      if (!allowedOrigins.has(origin)) return send(403, { error: '请求来源未获允许' });
-      res.setHeader('Access-Control-Allow-Origin', origin);
-    }
-    if (req.method === 'OPTIONS') {
-      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-      return send(204);
-    }
+  return async (req, res, send) => {
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST, OPTIONS');
       return send(405, { error: '请求方法不受支持' });
@@ -62,5 +35,5 @@ export function createTongueServer({ env = process.env, requestUpstream = fetch 
     } finally {
       activeRequests--;
     }
-  });
+  };
 }

@@ -4,6 +4,13 @@
 
 ## 项目列表
 
+- [气血 · 健康账本](./health-bank/) — 语音、文字和拍照记账，按日、周、月回看气血变化。
 - [气血运行图](./qixueyunxingtu/) — Three.js 粒子人体可视化：气血充盈、水少火浮、脾升胃降、任督小周天。
 
-气血运行图的舌象接口由独立 Node.js 服务提供，见 [VPS 部署文档](./qixueyunxingtu/backend/README.md)。
+舌象分析和账本录入共用 [Playground API](./backend/README.md)。
+
+## 健康账本记录迁移
+
+在原浏览器打开[原账本](https://qixue.guopanqi.dynv6.net/#ledger)，进入「察 → 本机账本备份 → 导出备份」。
+再到[新版账本](https://guopanqi.github.io/lijia-playground/health-bank/#ledger)同一位置导入。
+按记录 ID 去重，保留已有记录。两个网址独立保存，数据不会自动同步。备份为明文，请妥善保管。

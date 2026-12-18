@@ -1,0 +1,16 @@
+[Unit]
+Description=Playground shared API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/playground-api/current/backend
+EnvironmentFile=/etc/playground-api.env
+ExecStart=/usr/bin/node /opt/playground-api/current/backend/start.mjs
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
