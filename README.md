@@ -6,6 +6,7 @@
 
 - [气血 · 健康账本](./health-bank/) — 语音、文字和拍照记账，按日、周、月回看气血变化。
 - [气血运行图](./qixueyunxingtu/) — Three.js 粒子人体可视化：气血充盈、水少火浮、脾升胃降、任督小周天。
+- [健身搭子](./jianshendazi/) — MOSS-Live 全双工语音教练与 3D 深蹲跟练与手机视觉计次。
 
 舌象分析和账本录入共用 [Playground API](./backend/README.md)。
 

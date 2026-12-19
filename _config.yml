@@ -1,3 +1,7 @@
 exclude:
   - backend
   - README.md
+  - jianshendazi/tests
+  - jianshendazi/server.mjs
+  - jianshendazi/TODO.md
+  - jianshendazi/js/vendor/pose/heavy.task

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作工作台 · 健身搭子</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<header>
+  <a href="/" title="返回健身搭子" class="brand"><span class="mark">••</span>健身搭子</a><span class="slash">/</span><select id="exercise" aria-label="动作"></select>
+  <div class="actions"><a class="brand" style="font-size:13px" href="./capture.html">动作捕捉 ↗</a><span id="state" role="status"></span><button id="reset">恢复默认</button><button class="primary" id="apply">应用到跟练</button></div>
+</header>
+<main>
+  <div class="visual">
+    <section class="stage">
+      <div id="scene"></div>
+      <div class="tag"><small id="tvName" hidden></small><small id="number"></small><h1 id="phase"></h1></div>
+      <div class="stats" id="angles"></div>
+      <nav id="views" aria-label="镜头角度">
+        <button data-angle="0">正面</button><button data-angle="45">前斜</button><button data-angle="90">侧面</button><button data-angle="135">后斜</button><button data-angle="180">背面</button>
+      </nav>
+    </section>
+    <section class="timeline">
+      <div class="transport">
+        <button id="play" class="primary">播放</button><button id="begin">回到起点</button><b id="time"></b>
+        <select id="speed" aria-label="预览速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+        <button id="tv">大屏</button><button id="insert">＋ 插入姿势</button>
+      </div>
+      <div id="track"></div>
+      <input id="progress" type="range" min="0" max="1" step=".0001" value="0" aria-label="动作时间轴">
+      <div class="note">点选片段查看目标姿势，拖动时间轴查看过渡。拖动画面可旋转，滚轮可缩放。</div>
+    </section>
+  </div>
+  <section class="panel">
+    <nav id="tabs"><button data-tab="pose" class="active">姿势</button><button data-tab="muscle">肌肉与标尺</button><button data-tab="data">JSON</button></nav>
+    <div id="pose">
+      <div class="row"><h2>编辑片段</h2><div class="actions"><button id="earlier">前移</button><button id="later">后移</button><button id="copy">复制</button><button id="remove">删除</button></div></div>
+      <div class="pair"><label>阶段<select id="kind"></select></label><label>过渡<select id="ease"><option value="smooth">平滑</option><option value="linear">匀速插值</option></select></label></div>
+      <div id="timing"></div>
+      <hr>
+      <div class="row"><h2>目标姿势</h2><button id="detach">独立副本</button></div>
+      <select id="target" aria-label="目标姿势"></select>
+      <p class="note" id="share"></p>
+      <div id="compare" hidden><button id="standard">标准示范</button><button id="deviation"></button></div>
+      <div id="controls"></div>
+      <hr>
+      <h2>动作检查</h2>
+      <div id="checks"></div>
+    </div>
+    <div id="muscle" hidden>
+      <h2>观察区域</h2>
+      <select id="focus"><option value="none">原始织物</option><option value="all">按片段显示全部区域</option></select>
+      <div class="note">选择单个肌群时固定突出该区域。下方权重用于全部区域模式，仅表示教学强调程度。</div>
+      <hr><h2 id="weightsTitle"></h2><div id="weights"></div>
+      <hr><label><input id="axis" type="checkbox"> 足底中心参考竖线</label>
+      <label><input id="parallel" type="checkbox"> 膝高水平线</label>
+      <label><input id="points" type="checkbox"> 四肢与躯干连接线</label>
+    </div>
+    <div id="data" hidden>
+      <h2>动作数据</h2>
+      <p class="note">poses 定义姿势，steps 按顺序连接目标。最后一段的终点也是下一轮的起点。编辑后点“预览数据”。</p>
+      <textarea id="source" spellcheck="false" aria-label="动作 JSON"></textarea>
+      <div class="row"><button id="preview" class="primary">预览数据</button><button id="discard">撤销文本修改</button><button id="export">导出</button></div>
+    </div>
+    <div role="alert" id="error"></div>
+    <p id="saveNote" class="note">编辑仅影响预览。应用后，同一浏览器的标准节奏从下一次训练起使用这份数据。恢复默认后需再次应用。</p>
+  </section>
+</main>
+<script type="module" src="./studio.js"></script>
+</body></html>

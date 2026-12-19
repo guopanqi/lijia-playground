@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作捕捉实验室 · 健身搭子</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="capture.css">
+<header><a href="../"><i>••</i> 健身搭子</a><span> / </span>动作捕捉实验室<a href="squat-3d.html">动作工作台 ↗</a></header>
+<main>
+<div class="bar"><div><h1>动作对照</h1><p id="status" role="status">把设备固定好，后退到头和双脚都入镜。试试抬手、转身、下蹲。</p></div>
+<div class="actions"><select id="model" aria-label="识别模型"><option value="heavy">Heavy · 精细</option><option value="full">Full · 轻量</option></select><label class="file">本地视频<input type="file" id="file" accept="video/*" hidden></label><button class="primary" id="start">打开摄像头</button><button id="stop" hidden>关闭并清空</button></div></div>
+<div class="grid">
+<section><h2>原始画面 <label><input id="overlay" type="checkbox"> 叠加骨架</label></h2>
+<div class="stage"><canvas id="raw"></canvas><div id="empty">等待打开摄像头</div></div>
+<footer><label><input id="mirror" type="checkbox" checked> 镜像显示</label><span id="resolution"></span></footer></section>
+<section><h2>识别骨架 <small id="count">等待识别</small></h2>
+<div class="stage dots"><canvas id="bones"></canvas></div>
+<footer><span class="left">左侧</span><span class="right">右侧</span><span>虚线为低可见度</span></footer></section>
+<section><h2>3D 复现 <small id="fit">待机示范</small></h2><div class="stage" id="avatar"></div>
+<footer id="angles"><button data-a="0" class="active">跟随画面</button><button data-a="45">斜看</button><button data-a="90">侧看</button><button data-a="180">背面</button></footer></section>
+</div>
+<section class="insights">
+<h2>运动观察 <small>近 8 秒 · 本机分析</small></h2>
+<div id="events"></div>
+<div id="evidence" hidden>
+<button id="fromFrame">起点</button><button id="toFrame">关键帧</button>
+<span id="focusText"></span><button id="saveFrame" title="保存起点和关键帧的关节、时间和 3D 姿态，不含图像">导出两帧数据</button>
+</div>
+<p>点选变化回看关键帧。角度和位移来自二维投影，转身和移动镜头也会影响结果。</p>
+</section>
+<section class="special">
+<div class="choice"><strong>专项观察</strong><select id="exercise" aria-label="专项动作"></select><a id="demo" href="squat-3d.html">查看示范 ↗</a></div>
+<section class="coach">
+<div><strong><span id="unit">侧身计次</span>　<span id="reps">0 次</span></strong><small id="hint">先侧身站稳，再开始下蹲</small></div>
+<div id="feedback">按标准节奏观察下降速度，完成三次后比较个人幅度。</div>
+<details><summary>教练摘要</summary><pre id="summary">暂无完整动作</pre></details>
+</section></section>
+<section class="data"><p id="engine"></p>
+<div class="controls"><button id="pause" disabled>定格</button><button id="play" disabled>慢放</button><input id="seek" aria-label="回放时间轴" type="range" min="0" max="1" disabled><span id="time">0.0 s</span></div>
+<div class="metrics"><div><span class="left">左膝屈曲</span><b id="l">—</b><small id="left3d">3D 估计 —</small></div><div><span class="right">右膝屈曲</span><b id="r">—</b><small id="right3d">3D 估计 —</small></div><div>大腿投影长度变化<b id="variation">—</b></div><div>识别速度<b id="fps">—</b></div><div>模型耗时<b id="ms">—</b></div></div>
+<canvas id="plot" height="96"></canvas>
+<p>粗体和曲线为二维膝屈角，遮挡时留空。3D 估计包含推断的深度，两者会随视角产生差异。大腿投影长度与最近一秒均值比较，转身也会改变它。可见度和长度变化都不能直接代表测量误差。</p>
+</section>
+<p>图像仅在本机处理，暂存最近约 8 秒用于回放。3D 人体沿用示范者比例，以髋为中心，脚底高度按较低的一只脚估算。拖动可旋转。</p>
+<video muted playsinline hidden></video>
+</main><script type="module" src="capture.js"></script></html>

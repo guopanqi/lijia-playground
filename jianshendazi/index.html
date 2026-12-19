@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>健身搭子 · 深蹲</title>
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="page">
+  <!-- 手机主视图 -->
+  <div class="phone">
+
+    <!-- 1. 首页 -->
+    <div class="scene on" id="s-home">
+      <div class="pad">
+        <div class="row-between"><div class="eyebrow" id="dateStr">深蹲</div><div id="devLinks"><a class="studio-link" href="./preview/capture.html">动作捕捉</a>　<a class="studio-link" href="./preview/squat-3d.html">动作工作台 ↗</a></div></div>
+        <div class="row-between">
+          <div class="h1">健身搭子</div>
+          <button id="dress" aria-expanded="false" aria-controls="wardrobe">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 4a4 4 0 0 0 8 0l6 3-2 5-3-1v10H7V11l-3 1-2-5z"/></svg>
+            <span>装扮</span>
+          </button>
+        </div>
+        <div class="chips" id="homeChips"></div>
+      </div>
+      <div class="orb-wrap">
+        <button id="bigOrb" class="orb" aria-label="呼叫教练"></button>
+        <div id="micHint" class="orb-hint">轻触搭子，开始通话</div>
+      </div>
+      <div class="quick-start">
+        <button id="visionStart">开启视觉跟练</button>
+        <button id="plainStart">仅跟示范</button>
+        <small>侧身深蹲 · 画面在本机识别</small>
+      </div>
+      <section id="wardrobe" hidden aria-label="搭子装扮">
+        <div class="row-between"><strong>搭子装扮</strong><button id="restoreLook">恢复默认</button></div>
+        <fieldset><legend>头饰</legend>
+          <button data-hat="none">不戴</button><button data-hat="band">发带</button>
+          <button data-hat="sprout">嫩芽</button><button data-hat="flower">雏菊</button>
+        </fieldset>
+        <fieldset><legend>耳机</legend>
+          <button data-ears="none">不戴</button><button data-ears="white">云白</button>
+          <button data-ears="sky">晴蓝</button><button data-ears="rose">樱粉</button>
+        </fieldset>
+      </section>
+    </div>
+
+    <!-- 2. 周计划与今日安排 -->
+    <div class="scene" id="s-plan">
+      <div class="pad scroll-body">
+        <div class="eyebrow">周计划与今日安排</div>
+        <div class="h2" id="planTitle">深蹲</div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="row-between">
+            <span class="eyebrow">本周完成进度</span>
+            <span id="weekProgressText" class="tnum" style="font-size:13px;color:#007e68;font-weight:600">0 / 3 次</span>
+          </div>
+          <div class="week-strip" id="planWeekStrip"></div>
+          <div id="weekRemainText" class="eyebrow" style="margin-top:8px"></div>
+        </div>
+
+        <div class="eyebrow" style="margin-top:16px">今日训练流程</div>
+        <div class="plan-list" id="planList"></div>
+        <div class="eyebrow" style="text-align:center;margin-top:14px">想改计划直接说 · 如「改成 3 组每组 8 个」</div>
+      </div>
+    </div>
+
+    <section class="scene" id="s-workout" role="dialog" aria-labelledby="wExName">
+      <header class="lesson-head">
+        <div>
+          <div id="wSetLabel"></div>
+          <h2 id="wExName">深蹲</h2>
+        </div>
+        <button id="cameraToggle" aria-pressed="false">开相机</button>
+        <button id="music" aria-pressed="true" aria-label="背景音乐">♫ 音乐</button>
+        <button id="pauseLesson" aria-label="暂停">Ⅱ</button>
+        <button id="finishLesson">结束</button>
+      </header>
+      <div class="stage-3d"><div id="workout3d" style="position:absolute;inset:0"></div><video id="cameraFeed" muted playsinline autoplay></video></div>
+      <div id="cameraPanel" hidden><span id="cameraHint"></span><button id="dismissCamera" aria-label="关闭识别提示">×</button></div>
+      <div class="lesson-bottom">
+        <div class="lesson-now">
+          <div><strong id="wPhaseBadge"></strong><div id="wTip"></div></div>
+          <div class="tnum"><b id="wRepCur"></b><span id="wRepTarget"></span></div>
+        </div>
+        <div class="lesson-track"><div id="wProgress"></div></div>
+        <div class="angle-bar" id="angleChips"></div>
+      </div>
+    </section>
+
+    <!-- 4. 详细训练总结报告 -->
+    <div class="scene" id="s-report">
+      <div class="pad scroll-body">
+        <div class="eyebrow">今日训练报告 · 深蹲</div><button id="backHome">回到首页</button>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:4px">
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <div id="rDuration" class="tnum" style="font-size:32px;font-weight:800">00:00</div>
+            <div class="eyebrow">用时</div>
+          </div>
+          <span id="rWeekBadge" class="chip ok">本周 1 / 3 ✓</span>
+        </div>
+
+        <div class="sum-grid">
+          <div class="sum-stat"><div id="rReps" class="sum-val tnum" style="color:#008769">0/40</div><div class="eyebrow">完成次数</div></div>
+          <div class="sum-stat"><div id="rSets" class="sum-val tnum">0/4</div><div class="eyebrow">完整组数</div></div>
+          <div class="sum-stat"><div id="rRate" class="sum-val tnum">0%</div><div class="eyebrow">完成率</div></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="eyebrow" style="margin-bottom:6px">逐组清单</div>
+          <div id="rSetsList" class="sum-list-inner"></div>
+        </div>
+
+        <div id="rAdjBox" class="card hidden" style="margin-top:10px">
+          <div class="eyebrow" style="color:#008769;margin-bottom:6px">中途调整记录</div>
+          <div id="rAdjList" class="sum-list-inner"></div>
+        </div>
+
+        <div class="sum-next" style="margin-top:10px">
+          <div style="color:#007e68;font-size:12px;font-weight:600" id="rGrade">教练评价</div>
+          <div id="rAdvice" style="margin-top:4px;line-height:1.45"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部常驻：用户实时输入气泡 + 教练状态条 -->
+    <div class="coach-dock">
+      <div id="userSpeechBubble" aria-live="polite" class="user-bubble hidden">
+        <span id="userSpeechTag" class="user-bubble-tag">你</span>
+        <span id="userSpeechText" class="user-bubble-text"></span>
+      </div>
+      <div class="coach-glass">
+        <button id="miniOrb" class="mini-orb" aria-label="呼叫教练"></button>
+        <div class="coach-meta">
+          <div class="coach-top">
+            <span class="coach-name">教练</span>
+            <span id="orbState" class="muted">待命</span>
+          </div>
+          <div id="sub" class="coach-sub"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

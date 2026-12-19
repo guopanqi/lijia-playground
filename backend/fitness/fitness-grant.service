@@ -1,0 +1,14 @@
+[Unit]
+Description=Fitness coach short-lived voice grants
+After=network-online.target
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/fitness-grant.env
+ExecStart=/usr/bin/node /opt/fitness-grant/grant.mjs
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target
