@@ -2,7 +2,6 @@ import { TYPES, shift } from './rules.js?v=daily-totals';
 import { movementFacts, mood, bowelState, hasBlood } from './records.js';
 
 const NAMES = {睡:'睡眠',食:'饮食',动:'运动',情:'情绪',便:'二便'};
-const ICONS = {睡:'☾',食:'☘',动:'♢',情:'☁',便:'◎'};
 const ADVICE = {
   睡:{loss:'今晚 23:00 前入睡,明早按时起床',none:'记一笔昨夜的入睡和起床时间',ok:'保持规律,明早按时起床'},
   食:{loss:'晚饭清淡些、早点吃,别吃夜宵',none:'把三餐记一记,留意清淡与蔬果',ok:'继续清淡均衡,多添一份蔬果'},
@@ -11,8 +10,6 @@ const ADVICE = {
   便:{loss:'多喝温水,留意排便规律',none:'记一下今天的排便情况',ok:'保持现在的饮食和作息'},
 };
 const MEAL = {'早':'早餐','午':'午餐','晚':'晚餐','加餐':'加餐'};
-const STATE_MARK = {充盈:'🌸',饱满:'🌷',平和:'🍃',虚浮:'☁️',亏耗:'🌙'};
-export const stateMark = label => STATE_MARK[label] ?? '🍃';
 
 function factOf(type, lines, top) {
   const rows = lines.filter(e => e.id);
@@ -47,7 +44,7 @@ export function summarize(day, calc, ai = null) {
     const status = !recorded ? 'none' : total >= 1 ? 'gain' : total <= -1 ? 'loss' : 'even';
     const fact = ai?.dims?.[type]?.fact ?? factOf(type, lines, top);
     const advice = ai?.dims?.[type]?.advice ?? ADVICE[type][status === 'loss' ? 'loss' : status === 'none' ? 'none' : 'ok'];
-    return {type, name: NAMES[type], icon: ICONS[type], total, status, top, recorded, fact, advice, lines};
+    return {type, name: NAMES[type], total, status, top, recorded, fact, advice, lines};
   });
   const recordedDims = dims.filter(d => d.recorded);
   const best = [...recordedDims].sort((a, b) => b.total - a.total)[0];
@@ -84,13 +81,13 @@ export function summaryPayload(day, calc, label, localTime) {
 
 export const demoSummary = {
   saved: '起床时间规律、排便顺畅、午餐清淡有蔬果',
-  spent: '凌晨 1 点后才睡、早餐油甜、运动 0、心里挂事',
-  headline: '昨夜睡得晚,心里还挂着事,今天慢一点,把自己暖回来。',
+  spent: '凌晨 1 点后才睡、早餐油甜、心里挂事',
+  headline: '昨夜睡得晚，心里还挂着事。今晚早点歇下，把自己暖回来。',
   dims: {
-    睡: {fact: '凌晨 1 点多才睡,睡得偏短', advice: '今晚 23:00 前放下手机上床'},
+    睡: {fact: '凌晨一点才睡，睡得偏短', advice: '今晚 23:00 前放下手机上床'},
     食: {fact: '早餐油重又偏甜,午餐清淡', advice: '明早加个鸡蛋或豆浆,少点甜饮'},
-    动: {fact: '今天还没动起来', advice: '傍晚快走 20 分钟,出点汗'},
-    情: {fact: '有点忧思,放不下手头的事', advice: '睡前写下来,告诉自己“明天再办”'},
+    动: {fact: '今天还没记', advice: '傍晚快走 20 分钟,出点汗'},
+    情: {fact: '心里还挂着手头的事', advice: '睡前写下来,告诉自己“明天再办”'},
     便: {fact: '排便顺畅', advice: '继续多喝温水,保持规律'},
   },
 };

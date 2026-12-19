@@ -7,7 +7,8 @@ import {interpretIntake, draftRetraction} from './intake.js';
 import {MOVEMENT_INTENSITIES, movementFacts, RECORD_VERSION, MEALS, FOOD_TRAITS, MOODS, BOWEL_STATES, mood, bowelState, hasBlood} from './records.js';
 import { TYPES, VERSION, dayOf, shift, localTime, settle, reminder, contributions } from './rules.js?v=daily-totals';
 
-import { summarize, summaryPayload, demoEntries, demoSummary, stateMark } from './summary.js';
+import { summarize, summaryPayload, demoEntries, demoSummary } from './summary.js?v=focus';
+import {summaryIcons} from './summary-icons.js';
 
 const app = document.querySelector('#app');
 const key = 'qixue-ledger-v1';
@@ -150,31 +151,49 @@ function summaryPage(today,calc,days) {
   const view=demo?settle(list,today):days;
   const c=view.get(today)||calc;
   const hasRecords=c.lines.some(e=>e.id);
-  let ai=demo?demoSummary:null, note=demo?'示例文字':'';
+  let ai=demo?demoSummary:null, note=demo?'示例数据 · 不会写入账本':'';
   if(!demo&&hasRecords){
     const result=summaryAI(today,summaryPayload(today,c,state(c.score),localTime));
     ai=result.data??null;
     note=ai?'AI 小结 · 仅供生活参考':result.pending?'小结生成中…':result.failed?'暂时无法生成 AI 小结，已显示本地小结。 <button data-summary-retry>重试</button>':'';
   }
   const s=summarize(today,c,ai);
-  const label={gain:'养',loss:'耗',even:'平',none:'未记'};
+  const weekday='日一二三四五六'[new Date(today+'T12:00:00Z').getUTCDay()];
+  const title=!hasRecords?'从一笔开始。':c.gain+c.loss<0?'今天，慢一点。':'今天，辛苦了。';
+  const key=today+(demo?'-demo':'');
+  const previous=app.querySelector('.summary [data-day="'+key+'"]')?.parentElement;
+  const tasks=s.todos.map(t=>{
+    const checked=previous?.querySelector('input[data-task="'+t.type+'"]')?.checked;
+    return '<label><input type="checkbox" data-task="'+t.type+'"'+(checked?' checked':'')+'><span>'+escape(t.text)+'</span></label>';
+  });
+  const count=previous?.querySelectorAll('[data-task]:checked').length||0;
   const card=d=>{
-    const body='<h3><span class="dim-icon" aria-hidden="true">'+d.icon+'</span>'+d.name+'<b class="seal '+d.status+'">'+label[d.status]+'</b><em>'+(d.recorded?signed(d.total):'—')+'</em></h3>'+
-      '<p class="fact">'+escape(d.fact)+'</p>'+
-      '<p class="advice"><i>宜</i>'+escape(d.advice)+'</p>';
-    return demo?'<div class="dim-card '+d.status+'">'+body+'</div>':'<a class="dim-card '+d.status+'" href="#why?dim='+encodeURIComponent(d.type)+'">'+body+'</a>';
+    const open=previous?.querySelector('details[data-dim="'+d.type+'"]')?.open;
+    const link=demo?'':'<a href="#why?dim='+encodeURIComponent(d.type)+'">查看'+d.name+'计分 ›</a>';
+    return '<details class="dim-card '+d.status+'" data-dim="'+d.type+'"'+(open?' open':'')+'>'+
+      '<summary>'+summaryIcons[d.type]+'<b>'+d.name+'</b><strong>'+(d.recorded?signed(d.total):'未记')+'</strong>'+summaryIcons.more+
+      '<span class="fact">'+escape(d.fact)+'</span></summary>'+
+      '<p class="advice">'+escape(d.advice)+'</p>'+link+'</details>';
   };
-  const items=rows=>rows.length?rows.map(e=>'<li><span>'+escape(e.name)+'<small>'+e.type+'</small></span>'+amount(e.p)+'</li>').join(''):'<li class="muted">暂无</li>';
-  return '<header class="sum-bar"><a class="back" href="#today" aria-label="返回">'+backIcon+'</a><span class="mood-mark" aria-hidden="true">'+stateMark(state(c.score))+'</span><span class="bar-date">'+shortDate(today)+'</span><strong>'+c.score.toFixed(1)+'</strong></header>'+
-    (demo?'<p class="demo-note">示例数据 · 仅作预览,不会写入你的账本</p>':'')+
-    '<section class="sum-hero"><p>'+escape(s.verdict)+'</p>'+(note?'<small class="ai-note">'+note+'</small>':'')+'</section>'+
-    '<div class="dim-grid">'+s.dims.map(card).join('')+'</div>'+
-    '<section class="sum-block todo"><h2>明日三件事</h2>'+(s.todos.length?s.todos.map(t=>'<label><input type="checkbox"><span><em>'+t.type+'</em>'+escape(t.text)+'</span></label>').join(''):'<p class="muted">先记一笔,才有建议。</p>')+'</section>'+
-    '<section class="sum-note save"><p><b>今日存款</b>'+escape(s.saved)+'</p></section>'+
-    '<section class="sum-note spend"><p><b>今日消耗</b>'+escape(s.spent)+'</p></section>'+
-    (demo?'<a class="sum-cta" href="#summary">返回我的小结</a>':(list.length?'':'<p class="muted sum-empty">还没有记录。</p>')+'<a class="sum-cta" href="#summary?demo">查看示例小结</a>')+
-    (demo?'':'<a class="sum-cta quiet" href="#why">察其所以 · 看分数怎么算出来 ›</a>');
+  return '<header class="sum-bar" data-day="'+key+'"><a class="back" href="'+(demo?'#summary':'#today')+'" aria-label="返回">'+backIcon+'</a>'+
+    '<b>今日小结</b><time datetime="'+today+'">'+shortDate(today)+'　星期'+weekday+'</time></header>'+
+    '<section class="lead"><div class="sun"><strong>'+c.score.toFixed(1)+'</strong>气 血</div>'+
+    '<h1>'+title+'</h1><p>'+escape(s.verdict)+'</p></section>'+
+    (tasks.length?'<section class="todo"><h2>明日三件事<small aria-live="polite">'+count+' / '+tasks.length+'</small></h2>'+tasks.join('')+'</section>':'')+
+    '<h2>今日五项<small>点开看建议</small></h2><section class="dims">'+s.dims.map(card).join('')+'</section>'+
+    '<section class="money"><div><b>今日存款</b><strong>'+signed(c.gain)+'</strong><p>'+escape(s.saved)+'</p></div>'+
+    '<div><b>今日消耗</b><strong>'+signed(c.loss)+'</strong><p>'+escape(s.spent)+'</p></div></section>'+
+    (note?'<small class="ai-note" role="status">'+note+'</small>':'')+
+    (demo?'<a class="sum-cta" href="#summary">返回我的小结</a>':(hasRecords?'':'<p class="muted sum-empty">还没有记录。</p>')+
+      '<a class="sum-cta" href="#summary?demo">查看示例小结</a><a class="sum-cta quiet" href="#why">察其所以 · 看分数怎么算出来 ›</a>');
 }
+
+app.addEventListener('change',event=>{
+  if(!event.target.matches('[data-task]'))return;
+  const todo=event.target.closest('.todo');
+  todo.querySelector('small').textContent=todo.querySelectorAll(':checked').length+' / '+todo.querySelectorAll('input').length;
+});
+
 const backIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const closeIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 function ledgerChart(today,days) {
