@@ -41,7 +41,7 @@ export class SquatSession {
   }
 
   /** 开始一次新的深蹲跟练 */
-  start({ skipWarmup = false } = {}) {
+  start({ skipWarmup = false, cameraLoading = false } = {}) {
     const wp = memory.getWeeklyPlan();
     this.adjustments = [];
     this.setsLog = Array.from({ length: wp.sets }, (_, i) => ({
@@ -64,6 +64,7 @@ export class SquatSession {
       workout: {
         exerciseId: 'squat',
         exerciseName: this.spec.name,
+        cameraLoading,
         status: initStatus, // warmup | prep | active | paused | mid_rest | resume_prep | set_rest | done
         setIndex: 0,
         totalSets: wp.sets,

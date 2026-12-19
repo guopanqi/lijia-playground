@@ -88,7 +88,7 @@ export function startCuePolicy(agent, scene) {
     if (opening) {
       if (userSpeech.interim || phase !== opening.phase || workout.totalSec - workout.remainSec > 1.6) {
         opening = null;
-      } else if (!talking && buffers.has(opening.id)) {
+      } else if (!talking && !workout.cameraLoading && buffers.has(opening.id)) {
         const { id } = opening;
         opening = null;
         say(id);

@@ -45,7 +45,7 @@ const $=id=>document.getElementById(id);
 $('devLinks').hidden=!['localhost','127.0.0.1'].includes(location.hostname);
 function startLesson(vision){
   unlockLesson();
-  if(!session.w||session.w.status==='done')session.start({skipWarmup:true});
+  if(!session.w||session.w.status==='done')session.start({skipWarmup:true,cameraLoading:vision});
   else store.set({scene:'workout'});
   if(vision&&!session.w.vision)camera.start();
 }

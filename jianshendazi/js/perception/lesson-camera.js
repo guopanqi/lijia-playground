@@ -27,9 +27,9 @@ export function lessonCamera(session){
   function fail(s,why){
     if(current!==s)return;
     stop();
-    if(session.w?.status==='active')session.pause();
+    session.pause();
     panel.hidden=false;
-    status.textContent=why+'，可重试或关闭提示后按示范跟练';
+    status.textContent=why+'，请重开相机，或关闭提示后继续跟示范';
   }
   function result(s,{points}){
     const w=session.w;
