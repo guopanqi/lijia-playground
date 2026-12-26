@@ -55,6 +55,9 @@ export function motion(scene,map,opening){
   label.offset.set((x-44)/1672,(941-y-67)/941)
   cap.visible=jar.visible=shade.visible=true
   if(j.back){j.batch=batches.splice(batches.findLastIndex(b=>b.i===j.i),1)[0];return}
+  prepare(j)
+ }
+ function prepare(j){
   const type=types[j.id],amount=type===4?39:22
   const pieces=Array.from({length:amount},(_,k)=>{
    const a=k*2.4+j.count*2,r=Math.sqrt((amount-k)/amount)
@@ -127,5 +130,13 @@ export function motion(scene,map,opening){
    opening.value.set(-500,-500);cap.visible=jar.visible=shade.visible=false
   }
  }
- return {layer,start,frame,clear(){batches.length=0}}
+ return {layer,start,frame,restore(slots){
+  slots.forEach((slot,i)=>{
+   if(!slot)return
+   for(let count=1;count<=slot.count;count++){
+    const j={id:slot.id,i,count,tray:[281+216*i,810]}
+    prepare(j);batches.push(j.batch)
+   }
+  })
+ },clear(){batches.length=0}}
 }

@@ -1,3 +1,5 @@
+import {paper} from './pencil.js'
+import {milk,cream,preview,flat,grove} from './milk.js'
 import {stage,width,height,fit} from './stage.js'
 import {cabinet} from "./cabinet.js"
 import {createPortrait} from "./portrait.js"
@@ -6,6 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 const renderer=new T.WebGLRenderer({antialias:true}), scene=new T.Scene()
 stage.append(renderer.domElement)
 const [room,leaves]=await Promise.all([new GLTFLoader().loadAsync('./room.glb'),new T.TextureLoader().loadAsync('./garden.png')])
+if(milk)leaves.copy(grove()).needsUpdate=true
 const camera=room.cameras[0]
 scene.add(room.scene)
 const uniforms={tone:{value:0},brew:{value:0},size:{value:1},time:{value:0},garden:{value:leaves}}
@@ -20,21 +23,32 @@ function shader(extra,body,transparent=false){
  vertexShader:`varying vec3 p,N;varying vec2 u;void main(){u=uv;p=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`uniform sampler2D garden;uniform float brew,tone,time;uniform vec3 pigment;uniform float kind,size;varying vec3 p,N;varying vec2 u;${noise}
  void main(){float grit=(hash(gl_FragCoord.xy)-.5)*.043;float t=time;${body}
- gl_FragColor.rgb+=grit;}`})
+ gl_FragColor.rgb+=grit*${milk?'0.':'1.'};}`})
 }
 room.scene.traverse(o=>{
  if(!o.isMesh)return
  let k=['oak','screen','tea','pages','porcelain','saucer','chair','case','handle','indigo','rim','frame','satchel','pen'].findIndex(a=>o.name.startsWith(a))+1
- if([5,6,7,8,9,13,14].includes(k)){
+ if((milk&&!/^oak|^wall|^rule|^spiral|^key/.test(o.name))||[5,6,7,8,9,13,14].includes(k)){
   const edge=new T.Mesh(o.geometry,new T.ShaderMaterial({
    side:T.BackSide,
    vertexShader:`void main(){vec4 clip=projectionMatrix*modelViewMatrix*vec4(position,1.);
    clip.xy+=(normalMatrix*normal).xy*vec2(.0011,.002)*clip.w;gl_Position=clip;}`,
    fragmentShader:`void main(){gl_FragColor=vec4(.26,.186,.135,1.);}`
   }))
+  if(milk)edge.material.fragmentShader='void main(){gl_FragColor=vec4(.48,.32,.24,1.);}'
+  if(cream)edge.material.fragmentShader='void main(){gl_FragColor=vec4(.65,.48,.41,1.);}'
+  if(milk)edge.material.vertexShader=edge.material.vertexShader.replace('.0011,.002','.0032,.0057')
+  if(cream){
+   edge.material.vertexShader=edge.material.vertexShader.replace('clip.xy+=',`
+    vec2 q=clip.xy/clip.w;
+    float pencil=1.+.19*sin(105.*q.x+76.*q.y)+.12*sin(430.*q.x-215.*q.y);
+    clip.xy+=pencil*`)
+   edge.material.fragmentShader='void main(){float h=fract(sin(dot(gl_FragCoord.xy,vec2(13.1,51.2)))*1341.1);gl_FragColor=vec4(vec3(.63,.455,.39)+h*.10,1.);}'
+  }
   edge.position.copy(o.position);edge.rotation.copy(o.rotation);edge.scale.copy(o.scale)
   edge.name=o.name;scene.add(edge)
  }
+ if(milk)return flat(o)
  o.material=shader({kind:{value:k},pigment:{value:new T.Color("#"+o.material.name.slice(0,6)).convertLinearToSRGB()}},`
  vec3 normal=normalize(N);
  vec2 q=p.xz+vec2(-.57,.61)*p.y;
@@ -92,7 +106,7 @@ function plane(x,y,z,w,h,body,alpha){
 plane(0,1.23,-2,6,3.5,`
  vec3 c=texture2D(garden,u).rgb;
  float glow=smoothstep(.32,.8,c.g)*n(u*26.);
- gl_FragColor=vec4(c*(.97+.08*glow),1.);`)
+ gl_FragColor=vec4(c*${cream?'1.':'(.97+.08*glow)'},1.);`)
 // Each instance is one leaf. Members of a spray share a pivot and a passing gust.
 const leafGeo=new T.PlaneGeometry(1,1)
 const leafMat=shader({},`
@@ -130,14 +144,14 @@ leafMat.vertexShader=`
  }`
 const sprigs=new T.InstancedMesh(leafGeo,leafMat,11*6*15)
 sprigs.frustumCulled=false
-scene.add(sprigs)
+if(!milk)scene.add(sprigs)
 const steam=plane(.17,1.085,0,.35,.38,`
  float h=u.y;float x=u.x-.5-h*.22*sin(10.*h-t*1.45)-.09*sin(18.*h-t*1.3)*h;
  float a=0.;
  for(int i=0;i<3;i++){
  float f=float(i);float d=x+.08*sin(h*15.-t*1.7+f)*h+.016*f;
  a+=exp(-d*d/(.00032+.001*h))*.26;}
- gl_FragColor=vec4(1.,.96,.82,a*smoothstep(.66,1.83,brew-h*.72)*smoothstep(0.,.1,h)*(1.-smoothstep(.24,1.,h)));`,true)
+ gl_FragColor=vec4(${milk?".64,.47,.38,1.55*a": "1.,.96,.82,a"}*smoothstep(.66,1.83,brew-h*.72)*smoothstep(0.,.1,h)*(1.-smoothstep(.24,1.,h)));`,true)
 function resize(){
  fit()
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
@@ -146,11 +160,12 @@ function resize(){
  camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(.314, .48/camera.aspect)))
  camera.updateProjectionMatrix()
 }
-const shelf=await cabinet(renderer)
+const shelf=preview?{set(){},onTake(fn){fn([{id:6}])},render(){return false}}:await cabinet(renderer)
 const framePortrait=await createPortrait(scene,room,camera,steam,shelf)
+if(cream)paper(stage)
 resize();new ResizeObserver(resize).observe(stage.parentElement)
 let last=0,paused=false
-onkeydown=e=>{if(e.code==='Space')paused=!paused}
+onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON')paused=!paused}
 renderer.setAnimationLoop(ms=>{
  if(ms-last<32)return
  if(!paused)uniforms.time.value+=Math.min(.08,(ms-last)/1000)

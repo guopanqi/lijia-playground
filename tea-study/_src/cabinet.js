@@ -1,3 +1,4 @@
+import {cream,resume} from './milk.js'
 import {stage,width,height,local} from './stage.js'
 import {cues} from './cues.js'
 import {unlock} from './film.js'
@@ -5,7 +6,7 @@ import {motion} from './motion.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 export async function cabinet(renderer){
- const [model,map]=await Promise.all([new GLTFLoader().loadAsync('./cabinet.glb'),new T.TextureLoader().loadAsync('./cabinet.png')])
+ const [model,map]=await Promise.all([new GLTFLoader().loadAsync('./cabinet.glb'),new T.TextureLoader().loadAsync(cream?'./cream-cabinet.png':'./cabinet.png')])
  const scene=model.scene, camera=new T.OrthographicCamera(0,1672,941,0,1,4000)
  camera.position.z=1600
  const opening={value:new T.Vector2(-500,-500)},tins=[],selected={value:-1}
@@ -26,12 +27,12 @@ export async function cabinet(renderer){
    vertexShader:`varying vec3 n;varying vec2 v;void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xy/vec2(1672.,941.);n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*viewMatrix*p;}`,
    fragmentShader:`varying vec3 n;varying vec2 v;uniform vec2 opening;uniform sampler2D map;uniform vec3 base;uniform bool useMap;uniform float id,selected;
    void main(){vec3 c=texture2D(map,v).rgb;
-   if(useMap&&v.y<.197)c=texture2D(map,vec2(v.x,.199+.068*(v.y/.197))).rgb;
+   if(${cream?'false':'true'}&&useMap&&v.y<.197)c=texture2D(map,vec2(v.x,.199+.068*(v.y/.197))).rgb;
    vec2 d=v*vec2(1672.,941.)-opening;
    if(useMap&&abs(d.x)<52.&&d.y>-71.&&d.y<48.){
     c=texture2D(map,v+vec2(((d.x<0.?-1.:1.)*58.-d.x*.84)/1672.,0.)).rgb*.88;
    }
-   if(!useMap)c=base*(.79+.21*max(0.,dot(normalize(n),normalize(vec3(.3,.55,1.)))))+.035*(fract(sin(dot(gl_FragCoord.xy,vec2(12.1,31.8)))*4283.)-.5);
+   if(!useMap)c=${cream?'vec3(1.,.845,.705)':'base'}*(.79+.21*max(0.,dot(normalize(n),normalize(vec3(.3,.55,1.)))))+.035*(fract(sin(dot(gl_FragCoord.xy,vec2(12.1,31.8)))*4283.)-.5);
    if(selected==id)c*=1.24;gl_FragColor=vec4(c,1.);}`})
  }
 
@@ -39,6 +40,10 @@ export async function cabinet(renderer){
  let enabled=false,hover=-1,job=null
  const slots=[],queue=[]
  const anim=motion(scene,map,opening)
+ if(resume?.stage==='cabinet'){
+  slots.push(...resume.slots)
+  anim.restore(slots)
+ }
  const cue=cues(anim.layer)
  function at(e){
   const [px,py]=local(e)
@@ -106,7 +111,7 @@ export async function cabinet(renderer){
   renderer.render(scene,camera);renderer.setViewport(0,0,width,height)
   return true
  }
- return {render,onTake(fn){advance=fn},set(on,returning=false){
+ return {render,slots,onTake(fn){advance=fn},set(on,returning=false){
   arriveAt=returning?performance.now():0
   cue.reset();anim.layer.hidden=!on;enabled=on;hover=-1;canvas.style.cursor=''
  }}

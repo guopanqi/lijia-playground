@@ -1,3 +1,5 @@
+import {pencil} from './pencil.js'
+import {milk,cream} from './milk.js'
 import {stage,width,height} from './stage.js'
 // Independent cut-paper layers with pivots at the neck, spine and hair roots.
 export function backView(){
@@ -19,9 +21,16 @@ export function backView(){
  }
  const grain=c.createPattern(paper,'repeat')
  function draw(path,color,stroke=ink,width=2){
+  if(milk){
+   const colors={'#654134':'#a77960','#50352f':'#93674f','#a3b4a4':'#b6e2cb','#b8c6ae':'#b6e2cb','#788e85':'#91c7b0','#768e82':'#85b9a4','#f4c195':'#ffdfc4','#ffcd99':'#ffe3c9','#9a8057':'#edba97','#776043':'#cc9879','#e6a259':'#c38d68'}
+   color=colors[color]||color
+   if(cream)color=({'#a77960':'#bd8b77','#93674f':'#b27e6a','#c38d68':'#c99783','#b6e2cb':'#dae5cd','#91c7b0':'#c6d5bc','#85b9a4':'#c2d4b9','#ffe3c9':'#ffebdc','#edba97':'#e8c8a8','#cc9879':'#d7ac8e','#ebbb66':'#fff0af','#e2d8b3':'#fff4dd'})[color]||color
+   if(stroke){stroke=cream?'#9f7362':'#805a49';width=3.4}
+  }
   const shape=new Path2D(path)
   if(color){c.fillStyle=color;c.fill(shape)}
-  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(shape)}
+  if(cream&&stroke)pencil(c,path,width,stroke)
+  else if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(shape)}
  }
  function rotate(x,y,a){c.translate(x,y);c.rotate(a);c.translate(-x,-y)}
  return (active,t)=>{
@@ -73,6 +82,7 @@ export function backView(){
   draw('M-60 834 L-41 613 Q-30 555 68 560 Q280 554 330 646 Q358 707 369 832Z','#776043')
   draw('M-48 834 L-31 621 Q-26 568 66 572 Q271 568 318 655 Q339 703 356 838Z','#9a8057','#54412f')
   draw('M-24 595 Q46 531 244 595 Q63 546 -24 595','#e4be77',null)
+  if(milk)return
   c.save()
   c.globalCompositeOperation='source-atop'
   const wash=c.createLinearGradient(110,580,450,308)

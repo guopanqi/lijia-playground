@@ -1,24 +1,48 @@
+import {preview,resume,cream} from './milk.js'
 import {deskTray} from "./deskTray.js"
 import {insert} from './insert.js'
 import {backView} from './back.js'
 import {foley} from './film.js'
 import * as T from 'three'
 export async function createPortrait(scene,room,camera,steam,shelf){
- const drawBack=backView(), paint=await insert()
+ const drawBack=backView(), paint=preview?null:await insert()
  let stage='cabinet', start, now=0, recipe
  const tray=deskTray(()=>{stage="cabinet";tray(false);shelf.set(true,true)})
  sit();shelf.set(true)
- shelf.onTake(slots=>{
+ function take(slots,restoring=false){
   recipe=slots
+  if(preview){stage="study";steam.material.uniforms.brew.value=3;return}
 
   const selected=slots.filter(Boolean)
   const tone=selected.reduce((v,h)=>v+([2,6,11,15,21].includes(h.id)?1:[1,14,19].includes(h.id)?-1:0)*h.count,0)
   steam.material.uniforms.tone.value=Math.tanh(tone)
+  if(restoring){
+   stage='study';shelf.set(false);steam.material.uniforms.brew.value=5
+   return
+  }
   foley()
   start=now
   stage='cup'
   shelf.set(false)
- })
+ }
+ shelf.onTake(take)
+ if(!preview){
+  if(resume?.stage==='study')take(resume.slots,true)
+  const button=document.createElement('button')
+  button.className='skin'
+  button.title=cream?'切换到原画':'切换到奶油手绘'
+  button.setAttribute('aria-label',button.title)
+  button.onclick=()=>{
+   if(stage==='cup')return
+   const next=cream?'original':'cream'
+   const url=new URL(location.href)
+   url.searchParams.set('skin',next)
+   try{localStorage.setItem('tea-study.skin',next)}catch{}
+   history.replaceState({...history.state,teaSwitch:{stage,slots:stage==='study'?recipe:shelf.slots}},'',url)
+   location.reload()
+  }
+  document.querySelector('main').append(button)
+ }
  function sit(){
 
   const size=.61,origin=steam.position.clone()

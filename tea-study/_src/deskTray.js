@@ -1,9 +1,11 @@
+import {preview} from './milk.js'
 import {stage} from './stage.js'
 import {wood} from './woodTray.js'
 import {palettes} from './motion.js'
 export function deskTray(restart){
  const button=document.createElement('button')
  button.className='again'
+ if(preview){button.disabled=true;button.style.cssText='filter:none;cursor:default;opacity:1'}
  button.setAttribute('aria-label','重新泡茶')
  button.hidden=true
  let lifting=false,started=0,raf

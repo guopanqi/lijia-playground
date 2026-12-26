@@ -1,9 +1,10 @@
+import {cream} from './milk.js'
 import {stage,width,height} from './stage.js'
 import {wood} from "./woodTray.js"
 import {palettes} from './motion.js'
 export async function insert(){
  const image=new Image()
- image.src='./window-cup.png'
+ image.src=cream?'./cream-cup.png':'./window-cup.png'
  await image.decode()
  const layer=document.createElement('canvas')
  layer.style='position:fixed;inset:0;width:100%;height:100%;background:#1e1a13;pointer-events:none'
@@ -19,7 +20,7 @@ export async function insert(){
   c.setTransform(scale,0,0,scale,(w-1672*scale)/2,(h-941*scale)/2)
   c.scale(.935,1)
   c.drawImage(image,0,0,1672,941)
-  c.drawImage(image,1640,0,32,941,1672,0,120,941); wood(c,970,502,1.016,1.56)
+  c.drawImage(image,image.naturalWidth*1640/1672,0,image.naturalWidth*32/1672,image.naturalHeight,1672,0,120,941); wood(c,970,502,1.016,1.56)
   c.save()
   c.beginPath();c.rect(0,0,1672,941);c.clip()
   slots.forEach((v,i)=>{
