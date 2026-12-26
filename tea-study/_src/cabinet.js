@@ -6,7 +6,7 @@ import {motion} from './motion.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 export async function cabinet(renderer){
- const [model,map]=await Promise.all([new GLTFLoader().loadAsync('./cabinet.glb'),new T.TextureLoader().loadAsync(cream?'./cream-cabinet.png':'./cabinet.png')])
+ const [model,map]=await Promise.all([new GLTFLoader().loadAsync('./cabinet.min.glb'),new T.TextureLoader().loadAsync(cream?'./cream-cabinet.webp':'./cabinet.webp')])
  const scene=model.scene, camera=new T.OrthographicCamera(0,1672,941,0,1,4000)
  camera.position.z=1600
  const opening={value:new T.Vector2(-500,-500)},tins=[],selected={value:-1}

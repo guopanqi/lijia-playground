@@ -7,7 +7,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 const renderer=new T.WebGLRenderer({antialias:true}), scene=new T.Scene()
 stage.append(renderer.domElement)
-const [room,leaves]=await Promise.all([new GLTFLoader().loadAsync('./room.glb'),new T.TextureLoader().loadAsync('./garden.png')])
+const [room,leaves]=await Promise.all([new GLTFLoader().loadAsync('./room.min.glb'),new T.TextureLoader().loadAsync('./garden.webp')])
 if(milk)leaves.copy(grove()).needsUpdate=true
 const camera=room.cameras[0]
 scene.add(room.scene)

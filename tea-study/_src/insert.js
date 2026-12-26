@@ -4,7 +4,7 @@ import {wood} from "./woodTray.js"
 import {palettes} from './motion.js'
 export async function insert(){
  const image=new Image()
- image.src=cream?'./cream-cup.png':'./window-cup.png'
+ image.src=cream?'./cream-cup.webp':'./window-cup.webp'
  await image.decode()
  const layer=document.createElement('canvas')
  layer.style='position:fixed;inset:0;width:100%;height:100%;background:#1e1a13;pointer-events:none'
