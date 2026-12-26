@@ -1,3 +1,4 @@
+import {creamTray} from './creamProps.js'
 import {milk,cream} from './milk.js'
 // One carved board, in local coordinates. The grain runs through the neck.
 const board=new Path2D('M57 4 H622 C657 4 662 16 692 16 Q727 15 733 39 L740 60 Q746 83 721 84 C684 82 676 96 642 96 H34 Q-2 96 6 72 L25 22 Q31 4 57 4Z')
@@ -42,10 +43,11 @@ for(const [y,r,col] of [[53,9,'#c99860'],[50,9,'#704831'],[52,6,'#855534']]){
 }
 export function wood(c,x,y,sx,sy,u=0){
  c.save();c.translate(x,y);c.scale(sx,sy)
- if(milk){
-  c.strokeStyle=cream?'#ae826e':'#946e59';c.lineWidth=6
+ if(cream)creamTray(c)
+ else if(milk){
+  c.strokeStyle='#946e59';c.lineWidth=6
   for(const [path,color,offset] of [[board,'#dfab83',10],[board,'#f4d3ab',0],[well,'#fff6df',0]]){
-   c.save();c.translate(0,offset);c.fillStyle=cream?({"#dfab83":"#efc9ae","#f4d3ab":"#ffe2c2","#fff6df":"#fff8eb"})[color]:color;c.fill(path);c.stroke(path);c.restore()
+   c.save();c.translate(0,offset);c.fillStyle=color;c.fill(path);c.stroke(path);c.restore()
   }
   c.beginPath();c.ellipse(703,50,14,7,0,0,Math.PI*2);c.stroke()
  }else c.drawImage(art,0,0,800,114)

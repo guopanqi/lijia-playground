@@ -29,8 +29,8 @@ export async function cabinet(renderer){
    void main(){vec3 c=texture2D(map,v).rgb;
    if(${cream?'false':'true'}&&useMap&&v.y<.197)c=texture2D(map,vec2(v.x,.199+.068*(v.y/.197))).rgb;
    vec2 d=v*vec2(1672.,941.)-opening;
-   if(useMap&&abs(d.x)<52.&&d.y>-71.&&d.y<48.){
-    c=texture2D(map,v+vec2(((d.x<0.?-1.:1.)*58.-d.x*.84)/1672.,0.)).rgb*.88;
+   if(useMap&&${cream?'d.x > -58. && d.x < 91.':'abs(d.x)<52.'}&&d.y>-71.&&d.y<48.){
+    ${cream?'c=texture2D(map,vec2((opening.x-61.+3.*sin(d.x*.15))/1672.,v.y)).rgb;':`c=texture2D(map,v+vec2(((d.x<0.?-1.:1.)*58.-d.x*.84)/1672.,0.)).rgb*.88;`}
    }
    if(!useMap)c=${cream?'vec3(1.,.845,.705)':'base'}*(.79+.21*max(0.,dot(normalize(n),normalize(vec3(.3,.55,1.)))))+.035*(fract(sin(dot(gl_FragCoord.xy,vec2(12.1,31.8)))*4283.)-.5);
    if(selected==id)c*=1.24;gl_FragColor=vec4(c,1.);}`})

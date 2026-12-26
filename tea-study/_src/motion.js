@@ -1,3 +1,5 @@
+import {cream} from './milk.js'
+import {creamJar} from './creamProps.js'
 import {stage,width,height} from './stage.js'
 import {wood} from './woodTray.js'
 import * as T from 'three'
@@ -53,7 +55,7 @@ export function motion(scene,map,opening){
   opening.value.set(x,941-y)
   label.repeat.set(88/1672,80/941)
   label.offset.set((x-44)/1672,(941-y-67)/941)
-  cap.visible=jar.visible=shade.visible=true
+  cap.visible=jar.visible=shade.visible=!cream
   if(j.back){j.batch=batches.splice(batches.findLastIndex(b=>b.i===j.i),1)[0];return}
   prepare(j)
  }
@@ -76,6 +78,10 @@ export function motion(scene,map,opening){
   const scale=1+.43*depth
   const mouthX=L(x,tx+(j.back?0:20),reach)
   const mouthY=L(y-22,j.back?550:629,reach)-Math.sin(Math.PI*reach)*42
+  if(cream){
+   creamJar(ctx,map.image,j,mouthX,mouthY,angle,lift,scale)
+   return [mouthX-18,mouthY+22]
+  }
   jar.position.set(mouthX,941-mouthY,520)
   jar.rotation.set(.18+.24*lift,0,-angle)
   jar.scale.setScalar(scale)
