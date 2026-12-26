@@ -1,6 +1,6 @@
 import {cream,preview} from './milk.js'
 import {stage} from './stage.js'
-import {wood} from './woodTray.js'
+import {wood,handleLight} from './woodTray.js'
 import {palettes} from './motion.js'
 export function deskTray(restart){
  const button=document.createElement('button')
@@ -15,7 +15,8 @@ export function deskTray(restart){
   const u=(ms-started-22000)/2100
   if(u>=0){
    c.clearRect(0,0,770,170)
-   c.drawImage(base,0,0);c.save();c.beginPath();c.rect(637,0,133,170);c.clip();wood(c,0,0,.96,1.48,u);c.restore()
+   c.drawImage(base,0,0)
+   handleLight(c,0,0,.96,1.48,u)
   }
   if(u<1)raf=requestAnimationFrame(highlight)
  }

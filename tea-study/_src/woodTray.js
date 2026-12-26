@@ -1,4 +1,4 @@
-import {creamTray} from './creamProps.js'
+import {creamTray,creamRim} from './creamProps.js'
 import {milk,cream} from './milk.js'
 // One carved board, in local coordinates. The grain runs through the neck.
 const board=new Path2D('M57 4 H622 C657 4 662 16 692 16 Q727 15 733 39 L740 60 Q746 83 721 84 C684 82 676 96 642 96 H34 Q-2 96 6 72 L25 22 Q31 4 57 4Z')
@@ -51,15 +51,27 @@ export function wood(c,x,y,sx,sy,u=0){
   }
   c.beginPath();c.ellipse(703,50,14,7,0,0,Math.PI*2);c.stroke()
  }else c.drawImage(art,0,0,800,114)
- if(u>0&&u<1){
-  c.clip(board)
-  c.globalAlpha=Math.sin(Math.PI*u)**.6
-  const pos=613+183*u
-  const g=c.createLinearGradient(pos-65,60,pos+42,20)
-  g.addColorStop(0,'#fffad000');g.addColorStop(.55,'#fff4bfdb');g.addColorStop(1,'#fffad000')
-  c.fillStyle=g;c.fillRect(640,0,160,100)
-  c.beginPath();c.rect(663,0,120,100);c.clip()
-  c.lineWidth=5;c.strokeStyle='#ffebac';c.shadowBlur=10;c.shadowColor='#ffd86c';c.stroke(board)
- }
+ c.restore()
+ handleLight(c,x,y,sx,sy,u)
+}
+
+const creamEdge=new Path2D(creamRim)
+const woodFace=new Path2D(board)
+woodFace.roundRect(685,41,37,18,9)
+export function handleLight(c,x,y,sx,sy,u){
+ if(!(u>0&&u<1))return
+ c.save();c.translate(x,y);c.scale(sx,sy)
+ c.clip(cream?creamEdge:milk?board:woodFace,'evenodd')
+ c.globalAlpha=Math.sin(Math.PI*u)**.7
+ const pos=633+145*u
+ const shine=c.createLinearGradient(pos-38,60,pos+38,38)
+ shine.addColorStop(0,'#fff6c700')
+ shine.addColorStop(.5,cream?'#fffad980':'#fff4bfd0')
+ shine.addColorStop(1,'#fff6c700')
+ c.fillStyle=shine;c.fill(cream?creamEdge:board)
+ const edge=c.createLinearGradient(610,0,707,0)
+ edge.addColorStop(0,'#ffebac00')
+ edge.addColorStop(1,'#ffebac')
+ c.strokeStyle=edge;c.lineWidth=5;c.stroke(cream?creamEdge:board)
  c.restore()
 }

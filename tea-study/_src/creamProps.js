@@ -5,8 +5,9 @@ function paint(c,d,fill,ink='#a47759',w=2){
  pencil(c,d,w,ink)
 }
 
+export const creamRim='M55 5 Q340 3 618 5 C665 5 658 18 695 17 Q723 16 730 39 L737 62 Q742 82 717 83 C681 81 676 95 638 95 Q341 98 33 95 Q1 95 7 73 L25 23 Q30 5 55 5Z'
 export function creamTray(c){
- const rim='M55 5 Q340 3 618 5 C665 5 658 18 695 17 Q723 16 730 39 L737 62 Q742 82 717 83 C681 81 676 95 638 95 Q341 98 33 95 Q1 95 7 73 L25 23 Q30 5 55 5Z'
+ const rim=creamRim
  c.save();c.translate(0,8)
  paint(c,rim,'#dfaa81','#b77e5d',2.2)
  c.restore()
