@@ -2,10 +2,11 @@ import * as T from 'three'
 let saved
 try{saved=localStorage.getItem('tea-study.skin')}catch{}
 const skin=new URLSearchParams(location.search).get('skin')||saved
-export const resume=history.state?.teaSwitch
-if(resume)history.replaceState({...history.state,teaSwitch:null},'')
-export const cream=skin==='cream'
-export const milk=cream||skin==='milk'
+export let resume,cream=skin==='cream',milk=cream||skin==='milk'
+export function setSkin(next,state){
+ cream=milk=next==='cream'
+ resume=state
+}
 export const preview=milk&&new URLSearchParams(location.search).has('preview')
 export const palette={
  oak:'#ffdec2',frame:'#fff4df',wall:'#fff5de',drape:'#ffd3b6',sill:'#e2b388',chair:'#f5d0aa',case:'#86b6a7',satchel:'#d89878',strap:'#9b684f',clasp:'#ffdf87',porcelain:'#fff9e5',saucer:'#fff2d7',handle:'#fff7dc',indigo:'#85b5cb',rim:'#d5a76b',tea:'#d88d43',pages:'#fff6dd',rule:'#d8ad8c',spiral:'#ab805e',pen:'#719e97',band:'#ffdb79',nib:'#ae8460',screen:'#b7d8d4',key:'#a38271',laptop:'#eac6af',zip:'#ffdb80',pull:'#efc570'}

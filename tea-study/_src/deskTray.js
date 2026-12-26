@@ -11,7 +11,7 @@ export function deskTray(restart){
  button.hidden=true
  let lifting=false,started=0,raf
  function highlight(ms){
-  if(button.hidden||lifting)return
+  if(!button.isConnected||button.hidden||lifting)return
   const u=(ms-started-22000)/2100
   if(u>=0){
    c.clearRect(0,0,770,170)

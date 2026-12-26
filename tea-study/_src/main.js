@@ -1,3 +1,5 @@
+import './music.js'
+import {setSkin,resume} from './milk.js'
 import {paper} from './pencil.js'
 import {milk,cream,preview,flat,grove} from './milk.js'
 import {stage,width,height,fit} from './stage.js'
@@ -5,6 +7,9 @@ import {cabinet} from "./cabinet.js"
 import {createPortrait} from "./portrait.js"
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+T.Cache.enabled=true
+async function mount(){
+const previous=[...stage.children].filter(el=>!el.matches('audio,.music'))
 const renderer=new T.WebGLRenderer({antialias:true}), scene=new T.Scene()
 stage.append(renderer.domElement)
 const [room,leaves]=await Promise.all([new GLTFLoader().loadAsync('./room.min.glb'),new T.TextureLoader().loadAsync('./garden.webp')])
@@ -161,13 +166,41 @@ function resize(){
  camera.updateProjectionMatrix()
 }
 const shelf=preview?{set(){},onTake(fn){fn([{id:6}])},render(){return false}}:await cabinet(renderer)
-const framePortrait=await createPortrait(scene,room,camera,steam,shelf)
+const framePortrait=await createPortrait(scene,room,camera,steam,shelf,switchSkin)
 if(cream)paper(stage)
-resize();new ResizeObserver(resize).observe(stage.parentElement)
+const observer=new ResizeObserver(resize)
+resize();observer.observe(stage.parentElement)
+previous.forEach(el=>el.remove())
+stage.inert=false
+async function switchSkin(next,state){
+ if(stage.inert)return
+ const oldNodes=new Set(stage.children),oldState=resume
+ stage.inert=true
+ renderer.setAnimationLoop(null)
+ observer.disconnect()
+ setSkin(next,state)
+ try{
+  await mount()
+  try{localStorage.setItem('tea-study.skin',next)}catch{}
+ }catch(error){
+  console.error(error)
+  for(const el of [...stage.children])if(!oldNodes.has(el))el.remove()
+  setSkin(next==='cream'?'original':'cream',oldState)
+  stage.inert=false
+  observer.observe(stage.parentElement)
+  renderer.setAnimationLoop(frame)
+  return
+ }
+ renderer.dispose()
+ renderer.forceContextLoss()
+}
 let last=0,paused=false
 onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON')paused=!paused}
-renderer.setAnimationLoop(ms=>{
+function frame(ms){
  if(ms-last<32)return
  if(!paused)uniforms.time.value+=Math.min(.08,(ms-last)/1000)
  const view=framePortrait(uniforms.time.value);last=ms;if(view&&!shelf.render(ms))renderer.render(scene,view)
-})
+}
+renderer.setAnimationLoop(frame)
+}
+await mount()

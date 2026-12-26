@@ -13,9 +13,14 @@ canvas{display:block}
 [hidden]{display:none!important}
 button.again{position:absolute;left:64%;top:70%;width:30%;padding:0;background:none;border:none;cursor:pointer;transform:perspective(55cqw) rotateX(32deg);filter:drop-shadow(4px 7px 3px #321a0ea6)}
 .again canvas{width:100%}
-button.skin{position:absolute;z-index:5;right:1%;top:1%;width:clamp(44px,4cqw,64px);aspect-ratio:1;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+button.music,button.skin{position:absolute;z-index:5;right:1%;top:1%;width:clamp(44px,4cqw,64px);aspect-ratio:1;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
 .skin:before{content:"";width:60%;aspect-ratio:1;border-radius:50%;border:2px solid #fff4da;background:linear-gradient(135deg,#73915b 49%,#ffeed3 50%);box-shadow:0 1px 4px #61382077,0 0 0 1px #93684e88}
 .skin:hover:before{transform:scale(1.1)}
 body[data-shot=cup] .skin,body:not([data-shot]) .skin{display:none}
+button.music{right:calc(1% + clamp(44px,4cqw,64px));color:#79563f}
+.music svg{width:64%;border-radius:50%;background:#fff6e2e8;stroke:currentColor;fill:currentColor;stroke-width:2;stroke-linecap:round;box-shadow:0 1px 4px #61382044}
+.music path{fill:none}
+.music[aria-pressed=true] .slash{display:none}
+body:not([data-shot]) .music{display:none}
 </style></head>
 <body><section><main></main></section><script type="module" src="./main.js"></script></body></html>

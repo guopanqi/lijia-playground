@@ -4,7 +4,7 @@ import {insert} from './insert.js'
 import {backView} from './back.js'
 import {foley} from './film.js'
 import * as T from 'three'
-export async function createPortrait(scene,room,camera,steam,shelf){
+export async function createPortrait(scene,room,camera,steam,shelf,switchSkin){
  const drawBack=backView(), paint=preview?null:await insert()
  let stage='cabinet', start, now=0, recipe
  const tray=deskTray(()=>{stage="cabinet";tray(false);shelf.set(true,true)})
@@ -35,11 +35,7 @@ export async function createPortrait(scene,room,camera,steam,shelf){
   button.onclick=()=>{
    if(stage==='cup')return
    const next=cream?'original':'cream'
-   const url=new URL(location.href)
-   url.searchParams.set('skin',next)
-   try{localStorage.setItem('tea-study.skin',next)}catch{}
-   history.replaceState({...history.state,teaSwitch:{stage,slots:stage==='study'?recipe:shelf.slots}},'',url)
-   location.reload()
+   switchSkin(next,{stage,slots:stage==='study'?recipe:shelf.slots})
   }
   document.querySelector('main').append(button)
  }
