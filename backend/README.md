@@ -33,6 +33,5 @@ ssh "$VPS" 'install -m 700 /dev/stdin /opt/playground-api-release' < backend/dep
 git archive --format=tar.gz HEAD backend health-bank | ssh "$VPS" /opt/playground-api-release
 ```
 
-上线后检查 Pages 来源的 OPTIONS、文字成卡、照片、语音和舌象请求。旧域名由 Nginx
-提供同一版本的静态文件。回退时将 /opt/playground-api/current 原子切回上一个 releases 目录，
+上线后检查 Pages 来源的 OPTIONS、文字成卡、照片、语音和舌象请求。旧域名由 Nginx 默认跳转至 Playground Pages 健康账本。仅 `?legacy=1` 继续提供同一版本静态文件，用于旧域名 localStorage 备份迁移。回退时将 /opt/playground-api/current 原子切回上一个 releases 目录，
 重启 playground-api 并复查公网入口。
