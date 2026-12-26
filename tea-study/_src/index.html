@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>树荫下的一杯茶</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#28291c;overflow:hidden;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:-60px;background:linear-gradient(#17190fc9,#251b13d9),url('/garden.png') center/cover;filter:blur(32px)}
+section{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{position:absolute;left:50%;top:50%;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+[hidden]{display:none!important}
+button.again{position:absolute;left:64%;top:70%;width:30%;padding:0;background:none;border:none;cursor:pointer;transform:perspective(55cqw) rotateX(32deg);filter:drop-shadow(4px 7px 3px #321a0ea6)}
+.again canvas{width:100%}
+</style></head>
+<body><section><main></main></section><script type="module" src="./main.js"></script></body></html>

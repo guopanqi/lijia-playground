@@ -1,0 +1,21 @@
+{
+  "name": "tea-study",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node flow.mjs",
+    "dev": "vite --port 5180",
+    "build": "vite build --base=./ && cp -R dist/. ../",
+    "test:viewport": "node viewport.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.66.1",
+    "three": "^0.188.0",
+    "vite": "^8.4.6"
+  }
+}

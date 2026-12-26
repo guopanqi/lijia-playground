@@ -8,6 +8,8 @@
 - [气血运行图](./qixueyunxingtu/) — Three.js 粒子人体可视化：气血充盈、水少火浮、脾升胃降、任督小周天。
 - [健身搭子](./jianshendazi/) — MOSS-Live 全双工语音教练与 3D 深蹲跟练与手机视觉计次。
 
+- [树荫下的一杯茶](./tea-study/) — 选药、泡茶、窗边自习的手绘 3D 场景，支持手机横向体验。
+
 舌象分析和账本录入共用 [Playground API](./backend/README.md)。
 
 ## 健康账本记录迁移
