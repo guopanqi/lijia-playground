@@ -73,7 +73,10 @@ export async function cabinet(renderer){
   const back=hit>=24,id=back?slots[hit-24].id:hit
   let i=back?hit-24:slots.findIndex(s=>s?.id===id)
   if(i<0)i=[0,1,2].find(k=>!slots[k])
-  if(i===undefined)return cue.full()
+  if(i===undefined){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fullAt=performance.now()
+   return cue.full()
+  }
   const slot=slots[i]??={id,count:0}
   slot.count+=back?-1:1
   if(!slot.count)slots[i]=null
@@ -83,7 +86,7 @@ export async function cabinet(renderer){
   hover=-1
  })
  let arriveAt=0,exitAt=0,pending=false,advance
- let scale
+ let scale,fullAt=-Infinity
  function render(ms){
   if(!enabled)return false
   scale=Math.min(width/1672,height/941)
@@ -98,7 +101,8 @@ export async function cabinet(renderer){
   const arrival=arriveAt?Math.min(1,(ms-arriveAt)/500):1
   const remaining=1-T.MathUtils.smoothstep(arrival,0,.85)
   const still=!exitAt&&!arriveAt&&!job&&!queue.length
-  const dx=115*leave+46*remaining
+  const shake=T.MathUtils.clamp((ms-fullAt)/320,0,1)
+  const dx=115*leave+46*remaining+(exitAt?0:11*Math.sin(4*Math.PI*shake)*(1-shake)**1.5)
   const dy=240*leave-28*T.MathUtils.smoothstep(u,0,.3)+214*remaining-5*Math.sin(Math.PI*T.MathUtils.smoothstep(arrival,.63,1))
   if(arrival===1)arriveAt=0
   tray.position.set(dx,-dy,0)
