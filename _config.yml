@@ -1,4 +1,5 @@
 exclude:
+  - tea-study/_src
   - backend
   - README.md
   - jianshendazi/tests
