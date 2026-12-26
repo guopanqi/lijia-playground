@@ -1,4 +1,5 @@
-import {preview,resume,cream} from './milk.js'
+import {drinkScene} from './drink.js'
+import {preview,resume,cream,milk} from './milk.js'
 import {deskTray} from "./deskTray.js"
 import {insert} from './insert.js'
 import {backView} from './back.js'
@@ -8,6 +9,10 @@ export async function createPortrait(scene,room,camera,steam,shelf,switchSkin){
  const drawBack=backView(), paint=preview?null:await insert()
  let stage='cabinet', start, now=0, recipe
  const tray=deskTray(()=>{stage="cabinet";tray(false);shelf.set(true,true)})
+ const drink=milk?null:drinkScene(()=>{
+  if(stage!=='study'||document.querySelector('button.again')?.getAnimations().length)return false
+  start=now;stage='drink';return true
+ })
  sit();shelf.set(true)
  function take(slots,restoring=false){
   recipe=slots
@@ -33,7 +38,7 @@ export async function createPortrait(scene,room,camera,steam,shelf,switchSkin){
   button.title=cream?'切换到原画':'切换到奶油手绘'
   button.setAttribute('aria-label',button.title)
   button.onclick=()=>{
-   if(stage==='cup')return
+   if(stage==='cup'||stage==='drink')return
    const next=cream?'original':'cream'
    switchSkin(next,{stage,slots:stage==='study'?recipe:shelf.slots})
   }
@@ -68,9 +73,10 @@ export async function createPortrait(scene,room,camera,steam,shelf,switchSkin){
    steam.material.uniforms.brew.value=elapsed
    if(paint(elapsed,recipe))stage='study'
   }
+  if(drink?.(stage,elapsed)&&stage==='drink')stage='study'
   document.body.dataset.shot=stage
   tray(stage==="study",recipe)
   drawBack(stage==='study',t)
-  return stage==='cup'?null:camera
+  return stage==='cup'||stage==='drink'?null:camera
  }
 }
